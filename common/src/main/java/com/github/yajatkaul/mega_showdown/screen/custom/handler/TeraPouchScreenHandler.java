@@ -31,7 +31,7 @@ public class TeraPouchScreenHandler extends AbstractContainerMenu {
         this.pouch = pouch;
         this.level = level;
 
-        this.inventoryStorage = pouch.getOrDefault(MegaShowdownDataComponents.INVENTORY.get(), InventoryStorage.defaultStorage(this.rows * this.columns + 1));
+        this.inventoryStorage = MegaShowdownDataComponents.INVENTORY.getOrDefault(pouch, InventoryStorage.defaultStorage(this.rows * this.columns + 1));
 
         if (level != null) {
             this.teraInv = inventoryStorage.getInventory(level.registryAccess());
@@ -93,7 +93,7 @@ public class TeraPouchScreenHandler extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         if (level != null) {
-            this.pouch.set(MegaShowdownDataComponents.INVENTORY.get(), this.inventoryStorage.save(level.registryAccess(), this.teraInv));
+            MegaShowdownDataComponents.INVENTORY.set(this.pouch, this.inventoryStorage.save(level.registryAccess(), this.teraInv));
         }
     }
 

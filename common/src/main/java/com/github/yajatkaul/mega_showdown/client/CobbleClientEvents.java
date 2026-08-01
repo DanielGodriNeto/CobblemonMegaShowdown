@@ -41,7 +41,7 @@ public class CobbleClientEvents {
                     () -> new Vector3f(1),
                     () -> {
                         if (WheelDataClient.canMega) {
-                            NetworkManager.sendToServer(new MegaEvoPacket(event.getPokemonID()));
+                            NetworkManager.sendToServer(MegaEvoPacket.PACKET_ID, new MegaEvoPacket(event.getPokemonID()).toBuffer());
                             closeGUI();
                         }
                         return Unit.INSTANCE;
@@ -57,7 +57,7 @@ public class CobbleClientEvents {
                     () -> new Vector3f(1),
                     () -> {
                         if (WheelDataClient.canUltra) {
-                            NetworkManager.sendToServer(new UltraBurstPacket(event.getPokemonID()));
+                            NetworkManager.sendToServer(UltraBurstPacket.PACKET_ID, new UltraBurstPacket(event.getPokemonID()).toBuffer());
                             closeGUI();
                         }
                         return Unit.INSTANCE;

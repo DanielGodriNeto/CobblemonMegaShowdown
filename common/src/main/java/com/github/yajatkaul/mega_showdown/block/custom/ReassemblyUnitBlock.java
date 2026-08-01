@@ -18,11 +18,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -148,9 +147,10 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected @NotNull ItemInteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos pos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public @NotNull InteractionResult use(BlockState blockState, Level level, BlockPos pos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        ItemStack itemStack = player.getItemInHand(interactionHand);
         if (level.isClientSide) {
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
 
         pos = blockState.getValue(HALF) == DoubleBlockHalf.UPPER
@@ -159,10 +159,10 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
 
         if (level.getBlockEntity(pos) instanceof ReassemblyUnitBlockEntity blockEntity) {
             if (itemStack.getItem() instanceof ZygardeCube) {
-                InventoryStorage inventoryStorage = itemStack.getOrDefault(MegaShowdownDataComponents.INVENTORY.get(), InventoryStorage.defaultStorage(2));
+                InventoryStorage inventoryStorage = MegaShowdownDataComponents.INVENTORY.getOrDefault(itemStack, InventoryStorage.defaultStorage(2));
                 RegistryAccess registryAccess = level.registryAccess();
 
-                PokemonStorge pokemonStorge = itemStack.getOrDefault(MegaShowdownDataComponents.POKEMON_STORAGE.get(), PokemonStorge.defaultStorage());
+                PokemonStorge pokemonStorge = MegaShowdownDataComponents.POKEMON_STORAGE.getOrDefault(itemStack, PokemonStorge.defaultStorage());
                 Pokemon storedPokemon = pokemonStorge.getPokemon(registryAccess);
 
                 if (blockEntity.isIdle()) {
@@ -194,10 +194,10 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
                         } else {
                             player.displayClientMessage(Component.translatable("message.mega_showdown.not_enough_cells_core")
                                     .withStyle(ChatFormatting.RED), true);
-                            return ItemInteractionResult.FAIL;
+                            return InteractionResult.FAIL;
                         }
 
-                        itemStack.set(MegaShowdownDataComponents.INVENTORY.get(), inventoryStorage.save(registryAccess, simpleContainer));
+                        MegaShowdownDataComponents.INVENTORY.set(itemStack, inventoryStorage.save(registryAccess, simpleContainer));
                     } else {
                         ItemStack cells = new ItemStack(MegaShowdownItems.ZYGARDE_CELL.get());
                         ItemStack cores = new ItemStack(MegaShowdownItems.ZYGARDE_CORE.get());
@@ -219,10 +219,10 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
                                 cores.copy());
                         level.addFreshEntity(coreDrop);
 
-                        itemStack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown.zygarde_cube.empty"));
-                        itemStack.remove(MegaShowdownDataComponents.POKEMON_STORAGE.get());
+                        itemStack.setHoverName(Component.translatable("item.mega_showdown.zygarde_cube.empty"));
+                        MegaShowdownDataComponents.POKEMON_STORAGE.remove(itemStack);
                     }
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 } else {
                     player.displayClientMessage(Component.translatable("message.mega_showdown.machine_being_used")
                             .withStyle(ChatFormatting.RED), true);
@@ -248,12 +248,12 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
                     Cobblemon.INSTANCE.getStorage().getParty((ServerPlayer) player).add(zygarde);
                     itemStack.consume(1, player);
                     blockEntity.setStage(ReassemblyUnitBlockEntity.ReassembleStage.IDLE);
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
 
-        return ItemInteractionResult.FAIL;
+        return InteractionResult.FAIL;
     }
 
     @Override

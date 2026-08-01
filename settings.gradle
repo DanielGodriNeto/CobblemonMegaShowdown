@@ -14,4 +14,6 @@ rootProject.name = 'mega_showdown'
 
 include 'common'
 include 'fabric'
-include 'neoforge'
+// neoforge module excluded: 1.20.1 Cobblemon (1.5.2) ships Fabric + Forge only, no NeoForge.
+// Backport scope is Fabric-only. See BACKPORT-1.20.1-PLAN.md.
+// include 'neoforge'

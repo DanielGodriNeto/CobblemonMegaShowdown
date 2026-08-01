@@ -6,7 +6,6 @@ import com.cobblemon.mod.common.advancement.criterion.PokemonInteractContext
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor
 import com.cobblemon.mod.common.api.callback.PartySelectCallbacks
-import com.cobblemon.mod.common.api.item.HealingSource
 import com.cobblemon.mod.common.api.pokemon.stats.Stats
 import com.cobblemon.mod.common.api.text.red
 import com.cobblemon.mod.common.battles.BagItemActionResponse
@@ -32,18 +31,27 @@ import net.minecraft.world.level.block.Block
 open class MaxMushroom(
     block: Block,
     settings: Properties
-) : ToolTipBlockItem(block, settings), HealingSource {
+) : ToolTipBlockItem(block, settings) {
 
     private val bagItem = object : BagItem {
         override val itemName = "item.mega_showdown.max_mushroom"
-        override val returnItem = Items.AIR
 
+        // 1.5.2 BagItem: canUse(battle, target) — no ItemStack param.
         override fun canUse(
-            stack: ItemStack,
             battle: PokemonBattle,
             target: BattlePokemon
         ): Boolean {
             return target.health > 0
+        }
+
+        override fun canStillUse(
+            player: ServerPlayer,
+            battle: PokemonBattle,
+            actor: BattleActor,
+            target: BattlePokemon,
+            stack: ItemStack
+        ): Boolean {
+            return canUse(battle, target) && stack.isHeld(player)
         }
 
         override fun getShowdownInput(
@@ -74,7 +82,7 @@ open class MaxMushroom(
                     PartySelectCallbacks.createBattleSelect(
                         player = player,
                         pokemon = battlePokemon,
-                        canSelect = { bagItem.canUse(stack, battle, it) }
+                        canSelect = { bagItem.canUse(battle, it) }
                     ) { bp ->
                         if (actor.canFitForcedAction() && bp.health > 0 && battle.turn == turn && stack.isHeld(player)) {
                             player.playSound(CobblemonSounds.ITEM_USE, 1F, 1F)
@@ -86,7 +94,7 @@ open class MaxMushroom(
                                 )
                             )
                             val stackName = BuiltInRegistries.ITEM.getKey(stack.item)
-                            stack.consume(1, player)
+                            if (!player.isCreative) stack.shrink(1)
                             CobblemonCriteria.POKEMON_INTERACT.trigger(
                                 player,
                                 PokemonInteractContext(bp.effectedPokemon.species.resourceIdentifier, stackName)
@@ -117,7 +125,7 @@ open class MaxMushroom(
                     PartySelectCallbacks.createBattleSelect(
                         player = player,
                         pokemon = battlePokemon,
-                        canSelect = { bagItem.canUse(stack, battle, it) }
+                        canSelect = { bagItem.canUse(battle, it) }
                     ) { bp ->
                         if (actor.canFitForcedAction() && bp.health > 0 && battle.turn == turn && stack.isHeld(player)) {
                             player.playSound(CobblemonSounds.ITEM_USE, 1F, 1F)
@@ -129,7 +137,7 @@ open class MaxMushroom(
                                 )
                             )
                             val stackName = BuiltInRegistries.ITEM.getKey(stack.item)
-                            stack.consume(1, player)
+                            if (!player.isCreative) stack.shrink(1)
                             CobblemonCriteria.POKEMON_INTERACT.trigger(
                                 player,
                                 PokemonInteractContext(bp.effectedPokemon.species.resourceIdentifier, stackName)

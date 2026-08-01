@@ -10,8 +10,8 @@ import dev.architectury.networking.NetworkManager;
 
 public class MegaShowdownNetworkHandlerClient {
     public static void register() {
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, InteractionWheelPacket.TYPE, InteractionWheelPacket.STREAM_CODEC, InteractionWheelHandler::handle);
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ConfigSyncPacket.TYPE, ConfigSyncPacket.STREAM_CODEC, ConfigSyncHandler::handle);
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, BattleStatePacketS2C.ID, BattleStatePacketS2C.PACKET_CODEC, BattleHUD::receivePacket);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, InteractionWheelPacket.PACKET_ID, InteractionWheelHandler::handle);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ConfigSyncPacket.PACKET_ID, ConfigSyncHandler::handle);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, BattleStatePacketS2C.PACKET_ID, BattleHUD::receivePacket);
     }
 }

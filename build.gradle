@@ -57,12 +57,18 @@ subprojects {
     java {
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.release = 21
+        it.options.release = 17
+    }
+
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        }
     }
 
     publishing {
@@ -108,14 +114,14 @@ publishMods {
         projectId = project.curseforge_id
         clientRequired = true
         serverRequired = true
-        minecraftVersions.add("1.21.1")
+        minecraftVersions.add("1.20.1")
         projectSlug = "cobblemon-mega-showdown"
     }
 
     def mrOptions = modrinthOptions {
         accessToken = modrinthToken
         projectId = project.modrinth_id
-        minecraftVersions.add("1.21.1")
+        minecraftVersions.add("1.20.1")
     }
 
     curseforge("curseforgeFabric") {
@@ -139,24 +145,7 @@ publishMods {
         requires("owo-lib")
     }
 
-    curseforge("curseforgeNeoForge") {
-        from cfOptions
-        file project(":neoforge")
-        modLoaders.add("neoforge")
-        requires("cobblemon")
-        requires("accessories")
-        requires("architectury-api")
-        requires("owo-lib")
-    }
-    modrinth("modrinthNeoForge") {
-        from mrOptions
-        file project(":neoforge")
-        modLoaders.add("neoforge")
-        requires("cobblemon")
-        requires("accessories")
-        requires("architectury-api")
-        requires("owo-lib")
-    }
+    // NeoForge publish targets removed: Fabric-only 1.20.1 backport (see BACKPORT-1.20.1-PLAN.md).
 
     discord {
         webhookUrl = discordWebhook

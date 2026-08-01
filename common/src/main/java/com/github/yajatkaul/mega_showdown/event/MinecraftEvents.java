@@ -20,6 +20,6 @@ public class MinecraftEvents {
 
         TickEvent.SERVER_PRE.register(MaxGimmick::updateScalingAnimations);
 
-        PlayerEvent.PLAYER_JOIN.register((ServerPlayer player) -> NetworkManager.sendToPlayer(player, new ConfigSyncPacket(MegaShowdownConfig.outSideMega, MegaShowdownConfig.outSideUltraBurst)));
+        PlayerEvent.PLAYER_JOIN.register((ServerPlayer player) -> NetworkManager.sendToPlayer(player, ConfigSyncPacket.PACKET_ID, new ConfigSyncPacket(MegaShowdownConfig.outSideMega, MegaShowdownConfig.outSideUltraBurst).toBuffer()));
     }
 }

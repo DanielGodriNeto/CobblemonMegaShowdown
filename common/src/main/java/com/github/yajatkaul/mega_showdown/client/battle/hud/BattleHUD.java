@@ -17,7 +17,7 @@ import com.github.yajatkaul.mega_showdown.api.lilycobble.networking.battle.Battl
 import com.github.yajatkaul.mega_showdown.client.battle.storage.BattlePokemonMemory;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import dev.architectury.networking.NetworkManager;
-import net.minecraft.client.DeltaTracker;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -49,7 +49,8 @@ public class BattleHUD {
             "cobblemon.battle.damage.item"
     );
 
-    public static void receivePacket(BattleStatePacketS2C packet, NetworkManager.PacketContext context) {
+    public static void receivePacket(FriendlyByteBuf buf, NetworkManager.PacketContext context) {
+        BattleStatePacketS2C packet = BattleStatePacketS2C.decode(buf);
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
         if (CobblemonClient.INSTANCE.getBattle() == null || Minecraft.getInstance().player == null) return;
 
@@ -415,7 +416,7 @@ public class BattleHUD {
         }
     }
 
-    public static void hudCallback(GuiGraphics context, DeltaTracker counter) {
+    public static void hudCallback(GuiGraphics context, float counter) {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
         if (battle == null) {
             memory.clear();
@@ -436,7 +437,7 @@ public class BattleHUD {
             int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int mouseX = (int) (Minecraft.getInstance().mouseHandler.xpos() * width / Minecraft.getInstance().getWindow().getWidth());
             int mouseY = (int) (Minecraft.getInstance().mouseHandler.ypos() * height / Minecraft.getInstance().getWindow().getHeight());
-            float tickDelta = counter.getGameTimeDeltaPartialTick(true);
+            float tickDelta = counter;
 
             for (TeamPreviewWidget widget : teamPreviews) {
                 widget.realignToScreen();

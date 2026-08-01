@@ -6,8 +6,6 @@ import com.cobblemon.mod.common.api.types.tera.TeraType;
 import com.cobblemon.mod.common.api.types.tera.TeraTypes;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
-import com.github.yajatkaul.mega_showdown.components.MegaShowdownDataComponents;
-import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.creative.MegaShowdownTabs;
 import com.github.yajatkaul.mega_showdown.item.custom.DebugStick;
 import com.github.yajatkaul.mega_showdown.item.custom.TeraPouch;
@@ -25,12 +23,10 @@ import com.github.yajatkaul.mega_showdown.item.custom.tera.LikosPendant;
 import com.github.yajatkaul.mega_showdown.item.custom.tera.TeraShard;
 import com.github.yajatkaul.mega_showdown.item.custom.z.ElementalZCrystal;
 import com.github.yajatkaul.mega_showdown.item.custom.z.SpecialZCrystal;
-import com.github.yajatkaul.mega_showdown.utils.RegistryLocator;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.DeferredSupplier;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.CreativeModeTab;
@@ -328,8 +324,6 @@ public class MegaShowdownItems {
 
     public static final RegistrySupplier<Item> LIKOS_PENDANT = registerItem("likos_pendant",
             () -> new LikosPendant(new Item.Properties().stacksTo(1)
-                    .stacksTo(1)
-                    .component(MegaShowdownDataComponents.LIKO_PENDANT_TICK_COMPONENT.get(), MegaShowdownConfig.likoPendentDuration)
                     .arch$tab(MegaShowdownTabs.TERA_TAB))
     );
 
@@ -957,8 +951,6 @@ public class MegaShowdownItems {
     private static RegistrySupplier<Item> registerMegaStone(String name) {
         return ITEMS.register(name, () -> new MegaStone(
                         new Item.Properties()
-                                .component(MegaShowdownDataComponents.REGISTRY_TYPE_COMPONENT.get(), RegistryLocator.MEGA)
-                                .component(MegaShowdownDataComponents.RESOURCE_LOCATION_COMPONENT.get(), ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, name))
                                 .arch$tab(MegaShowdownTabs.MEGA_TAB)
                 )
         );
@@ -1067,9 +1059,6 @@ public class MegaShowdownItems {
     private static RegistrySupplier<Item> registerZElementalCrystals(String name, ElementalType type) {
         return ITEMS.register(name, () -> new ElementalZCrystal(
                 new Item.Properties()
-                        .component(MegaShowdownDataComponents.REGISTRY_TYPE_COMPONENT.get(), RegistryLocator.Z_CRYSTAL_ITEM)
-                        .component(MegaShowdownDataComponents.RESOURCE_LOCATION_COMPONENT.get(),
-                                ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, name))
                         .arch$tab(MegaShowdownTabs.Z_TAB),
                 List.of("Arceus"),
                 true,
@@ -1079,9 +1068,6 @@ public class MegaShowdownItems {
 
     private static RegistrySupplier<Item> registerZSpecialCrystals(String name, ElementalType type) {
         return ITEMS.register(name, () -> new SpecialZCrystal(new Item.Properties()
-                .component(MegaShowdownDataComponents.REGISTRY_TYPE_COMPONENT.get(), RegistryLocator.Z_CRYSTAL_ITEM)
-                .component(MegaShowdownDataComponents.RESOURCE_LOCATION_COMPONENT.get(),
-                        ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, name))
                 .arch$tab(MegaShowdownTabs.Z_TAB), type));
     }
 

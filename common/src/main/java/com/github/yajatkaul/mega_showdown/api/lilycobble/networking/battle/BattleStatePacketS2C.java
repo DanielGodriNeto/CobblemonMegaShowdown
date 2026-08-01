@@ -8,11 +8,8 @@ import com.github.yajatkaul.mega_showdown.MegaShowdown;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.architectury.networking.NetworkManager;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
@@ -22,8 +19,8 @@ import java.util.function.Function;
 
 @SuppressWarnings("unused")
 public record BattleStatePacketS2C(List<String> fieldEffects,
-                                   List<BattleSideState> sides) implements CustomPacketPayload {
-    public static final Type<BattleStatePacketS2C> ID = new Type<>(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "battle_state"));
+                                   List<BattleSideState> sides) {
+    public static final ResourceLocation PACKET_ID = new ResourceLocation(MegaShowdown.MOD_ID, "battle_state");
     public static final BattleStatePacketS2C NULL_PACKET = new BattleStatePacketS2C(List.of(), List.of());
 
     public static final Codec<BattleStatePacketS2C> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -31,13 +28,18 @@ public record BattleStatePacketS2C(List<String> fieldEffects,
             BattleSideState.CODEC.listOf().optionalFieldOf("sides", List.of()).forGetter(BattleStatePacketS2C::sides)
     ).apply(instance, BattleStatePacketS2C::new));
 
-    public static final StreamCodec<ByteBuf, BattleStatePacketS2C> PACKET_CODEC = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()),
-            BattleStatePacketS2C::fieldEffects,
-            BattleSideState.PACKET_CODEC.apply(ByteBufCodecs.list()),
-            BattleStatePacketS2C::sides,
-            BattleStatePacketS2C::new
-    );
+    public static BattleStatePacketS2C decode(FriendlyByteBuf buf) {
+        List<String> fieldEffects = buf.readList(FriendlyByteBuf::readUtf);
+        List<BattleSideState> sides = buf.readList(BattleSideState::decode);
+        return new BattleStatePacketS2C(fieldEffects, sides);
+    }
+
+    public FriendlyByteBuf toBuffer() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeCollection(fieldEffects, FriendlyByteBuf::writeUtf);
+        buf.writeCollection(sides, (b, side) -> side.encode(b));
+        return buf;
+    }
 
     public BattleStatePacketS2C(Set<String> fieldEffects, List<BattleSideState> sides) {
         this(fieldEffects.stream().toList(), sides);
@@ -90,11 +92,7 @@ public record BattleStatePacketS2C(List<String> fieldEffects,
     }
 
     public void sendTo(ServerPlayer player) {
-        NetworkManager.sendToPlayer(player, this);
-    }
-
-    public ClientboundCustomPayloadPacket toPacket() {
-        return new ClientboundCustomPayloadPacket(this);
+        NetworkManager.sendToPlayer(player, PACKET_ID, toBuffer());
     }
 
     private static void extractContext(Collection<String> mutableCollection, PokemonBattle battle, BattleContext.Type contextType) {
@@ -107,16 +105,10 @@ public record BattleStatePacketS2C(List<String> fieldEffects,
     }
 
     @Override
-    @NotNull
-    public Type<? extends CustomPacketPayload> type() {
-        return ID;
-    }
-
-    @Override
     public boolean equals(Object other) {
-        if (!(other instanceof BattleStatePacketS2C(List<String> otherEffects, List<BattleSideState> otherSides)))
+        if (!(other instanceof BattleStatePacketS2C os))
             return false;
-        return Objects.equals(this.fieldEffects, otherEffects) && Objects.equals(this.sides, otherSides);
+        return Objects.equals(this.fieldEffects, os.fieldEffects()) && Objects.equals(this.sides, os.sides());
     }
 
     @Override

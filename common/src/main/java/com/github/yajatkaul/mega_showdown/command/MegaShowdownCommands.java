@@ -187,8 +187,8 @@ public class MegaShowdownCommands {
 
         ItemStack stack = player.getMainHandItem();
 
-        stack.set(MegaShowdownDataComponents.REGISTRY_TYPE_COMPONENT.get(), type);
-        stack.set(MegaShowdownDataComponents.RESOURCE_LOCATION_COMPONENT.get(), ResourceLocation.tryParse(resourceId));
+        MegaShowdownDataComponents.REGISTRY_TYPE_COMPONENT.set(stack, type);
+        MegaShowdownDataComponents.RESOURCE_LOCATION_COMPONENT.set(stack, ResourceLocation.tryParse(resourceId));
 
         return 0;
     }

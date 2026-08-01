@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -75,20 +74,14 @@ public class MaxMushroomBlock extends SweetBerryBushBlock implements Bonemealabl
     }
 
     @Override
-    public @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        int age = state.getValue(AGE);
-        if (stack.is(Items.BONE_MEAL)) {
-            if (age < 3) {
-                return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-            } else {
-                return ItemInteractionResult.FAIL;
-            }
+    public @NotNull InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        // Growth via bone meal is handled by the BonemealableBlock pipeline
+        // (isValidBonemealTarget / performBonemeal); this override just declines
+        // the sweet-berry harvest interaction so the block stays decorative.
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.is(Items.BONE_MEAL) && state.getValue(AGE) >= 3) {
+            return InteractionResult.FAIL;
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hit);
-    }
-
-    @Override
-    protected @NotNull InteractionResult useWithoutItem(BlockState arg, Level arg2, BlockPos arg3, Player arg4, BlockHitResult arg5) {
         return InteractionResult.PASS;
     }
 

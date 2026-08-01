@@ -17,7 +17,7 @@ public class MoveSlotWidgetMixin {
     private void inject(int pX, int pY, Move move, MovesWidget movesWidget, Pokemon pokemon, CallbackInfo ci) {
         if (move != null) {
             if (pokemon.getSpecies().getName().equals("Keldeo")) {
-                NetworkManager.sendToServer(new SecretSwordMoveSwapPacket("MoveSwapped"));
+                NetworkManager.sendToServer(SecretSwordMoveSwapPacket.PACKET_ID, new SecretSwordMoveSwapPacket("MoveSwapped").toBuffer());
             }
         }
     }

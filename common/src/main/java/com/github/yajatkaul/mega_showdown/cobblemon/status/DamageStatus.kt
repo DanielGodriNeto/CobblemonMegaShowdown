@@ -30,10 +30,10 @@ class DamageStatus(
         if (!pokemon.isFainted() && random.nextInt(chance) == 0) {
             pokemon.currentHealth -= max(
                 1,
-                round(pokemon.maxHealth * damagePercent).toInt()
+                round(pokemon.hp * damagePercent).toInt()
             ) * (if (pokemon.ability.template.name == healingAbility) -1 else 1)
             // Only way that's happened is if the Pokémon has z heal
-            if (pokemon.currentHealth == pokemon.maxHealth) {
+            if (pokemon.currentHealth == pokemon.hp) {
                 pokemon.status = null
             }
         }

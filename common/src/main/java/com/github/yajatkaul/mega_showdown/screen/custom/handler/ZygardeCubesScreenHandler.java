@@ -29,7 +29,7 @@ public class ZygardeCubesScreenHandler extends AbstractContainerMenu {
         this.cube = cube;
         this.level = level;
 
-        this.inventoryStorage = cube.getOrDefault(MegaShowdownDataComponents.INVENTORY.get(), InventoryStorage.defaultStorage(2));
+        this.inventoryStorage = MegaShowdownDataComponents.INVENTORY.getOrDefault(cube, InventoryStorage.defaultStorage(2));
 
         if (level != null) {
             this.cubeInv = inventoryStorage.getInventory(level.registryAccess());
@@ -93,7 +93,7 @@ public class ZygardeCubesScreenHandler extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         if (level != null) {
-            this.cube.set(MegaShowdownDataComponents.INVENTORY.get(), this.inventoryStorage.save(level.registryAccess(), this.cubeInv));
+            MegaShowdownDataComponents.INVENTORY.set(this.cube, this.inventoryStorage.save(level.registryAccess(), this.cubeInv));
         }
     }
 

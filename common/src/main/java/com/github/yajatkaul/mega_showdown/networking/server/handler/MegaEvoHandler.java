@@ -5,10 +5,12 @@ import com.github.yajatkaul.mega_showdown.gimmick.MegaGimmick;
 import com.github.yajatkaul.mega_showdown.networking.server.packet.MegaEvoPacket;
 import com.github.yajatkaul.mega_showdown.utils.PlayerUtils;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 
 public class MegaEvoHandler {
-    public static void handle(MegaEvoPacket packet, NetworkManager.PacketContext context) {
+    public static void handle(FriendlyByteBuf buf, NetworkManager.PacketContext context) {
+        MegaEvoPacket packet = MegaEvoPacket.decode(buf);
         ServerPlayer player = (ServerPlayer) context.getPlayer();
         Pokemon pokemon = PlayerUtils.getPartyPokemonFromUUID(player, packet.pokemonId());
 

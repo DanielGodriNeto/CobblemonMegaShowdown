@@ -25,12 +25,13 @@ public class HazardEffect extends AbstractSideHandler {
             }
         }
 
+        if (hazard == null) return null;
         return switch (hazard) {
             case "stealthrock" -> EffectWrapper.STEALTH_ROCKS;
             case "stickyweb" -> EffectWrapper.STICKY_WEB;
             case "spikes" -> EffectWrapper.SPIKES;
             case "toxicspikes" -> EffectWrapper.TOXIC_SPIKES;
-            case null, default -> null;
+            default -> null;
         };
     }
 }

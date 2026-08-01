@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -89,11 +89,12 @@ public class PedestalBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                                       Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public @NotNull InteractionResult use(BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hitResult) {
+        ItemStack stack = player.getItemInHand(hand);
         if (level.getBlockEntity(pos) instanceof PedestalBlockEntity pedestalBlockEntity) {
             if (pedestalBlockEntity.inventory.getItem(0).isEmpty() && stack.isEmpty()) {
-                return ItemInteractionResult.FAIL;
+                return InteractionResult.FAIL;
             } else if (pedestalBlockEntity.inventory.getItem(0).isEmpty() && !stack.isEmpty()) {
                 ItemStack copyStack = stack.copy();
                 copyStack.setCount(1);
@@ -111,6 +112,6 @@ public class PedestalBlock extends BaseEntityBlock {
             }
         }
 
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 }

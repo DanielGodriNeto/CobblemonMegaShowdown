@@ -1,7 +1,7 @@
 package com.github.yajatkaul.mega_showdown.advancement;
 
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +13,7 @@ public class AdvancementHelper {
         if (player == null || player.getServer() == null) {
             return;
         }
-        AdvancementHolder advancementHolder = player.getServer().getAdvancements().get(advancementLocation);
+        Advancement advancementHolder = player.getServer().getAdvancements().getAdvancement(advancementLocation);
 
         if (advancementHolder == null) {
             MegaShowdown.LOGGER.info("No advancement found: {}", advancementId);

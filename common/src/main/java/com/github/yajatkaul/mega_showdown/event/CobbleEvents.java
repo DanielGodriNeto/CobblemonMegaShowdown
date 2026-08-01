@@ -6,19 +6,13 @@ import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.drop.ItemDropEntry;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.battles.BattleFaintedEvent;
-import com.cobblemon.mod.common.api.events.battles.BattleStartedEvent;
-import com.cobblemon.mod.common.api.events.battles.instruction.FormeChangeEvent;
-import com.cobblemon.mod.common.api.events.battles.instruction.MegaEvolutionEvent;
-import com.cobblemon.mod.common.api.events.battles.instruction.TerastallizationEvent;
-import com.cobblemon.mod.common.api.events.battles.instruction.ZMoveUsedEvent;
+import com.cobblemon.mod.common.api.events.battles.BattleStartedPostEvent;
+import com.cobblemon.mod.common.api.events.battles.BattleStartedPreEvent;
 import com.cobblemon.mod.common.api.events.drops.LootDroppedEvent;
 import com.cobblemon.mod.common.api.events.pokeball.ThrownPokeballHitEvent;
 import com.cobblemon.mod.common.api.events.pokemon.HeldItemEvent;
 import com.cobblemon.mod.common.api.events.pokemon.PokemonCapturedEvent;
-import com.cobblemon.mod.common.api.events.pokemon.PokemonSentEvent;
-import com.cobblemon.mod.common.api.events.pokemon.RidePokemonEvent;
-import com.cobblemon.mod.common.api.events.pokemon.healing.PokemonHealedEvent;
-import com.cobblemon.mod.common.api.item.HealingSource;
+import com.cobblemon.mod.common.api.events.pokemon.PokemonSentPostEvent;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.api.types.tera.TeraTypes;
 import com.cobblemon.mod.common.battles.dispatch.UntilDispatch;
@@ -64,68 +58,27 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class CobbleEvents {
     public static void register() {
         CobblemonEvents.HELD_ITEM_PRE.subscribe(Priority.NORMAL, CobbleEvents::heldItemChange);
-        CobblemonEvents.MEGA_EVOLUTION.subscribe(Priority.NORMAL, CobbleEvents::megaEvolution);
         CobblemonEvents.BATTLE_STARTED_PRE.subscribe(Priority.NORMAL, CobbleEvents::hookBattlePre);
         CobblemonEvents.BATTLE_STARTED_POST.subscribe(Priority.NORMAL, CobbleEvents::hookBattleStarted);
-        CobblemonEvents.TERASTALLIZATION.subscribe(Priority.NORMAL, CobbleEvents::terrastallizationUsed);
-        CobblemonEvents.POKEMON_HEALED.subscribe(Priority.NORMAL, CobbleEvents::healedPokemons);
-        CobblemonEvents.ZPOWER_USED.subscribe(Priority.NORMAL, CobbleEvents::zMovesUsed);
         CobblemonEvents.BATTLE_FAINTED.subscribe(Priority.NORMAL, CobbleEvents::devolveFainted);
         CobblemonEvents.POKEMON_SENT_POST.subscribe(Priority.NORMAL, CobbleEvents::pokemonSent);
         CobblemonEvents.THROWN_POKEBALL_HIT.subscribe(Priority.NORMAL, CobbleEvents::pokeballHit);
         CobblemonEvents.POKEMON_CAPTURED.subscribe(Priority.NORMAL, CobbleEvents::fixTera);
         CobblemonEvents.LOOT_DROPPED.subscribe(Priority.NORMAL, CobbleEvents::dropShardPokemon);
-        CobblemonEvents.FORME_CHANGE.subscribe(Priority.NORMAL, CobbleEvents::formChanged);
-        CobblemonEvents.RIDE_EVENT_PRE.subscribe(Priority.NORMAL, CobbleEvents::ridePre);
+
+        // TODO(Phase 3 — gimmick re-fit): Cobblemon 1.5.2 has no MEGA_EVOLUTION,
+        // TERASTALLIZATION, ZPOWER_USED, or FORME_CHANGE observables (the
+        // api.events.battles.instruction package does not exist). The removed
+        // subscriptions + handlers (megaEvolution, terrastallizationUsed,
+        // zMovesUsed, formChanged) must be re-wired to read the interpreter /
+        // instruction stream via ShowdownInterpreterMixin. Original event-driven
+        // impls preserved in git history (branch: 1.21 line) — see BACKPORT plan
+        // Phase 3. Also removed: POKEMON_HEALED (no PokemonHealedEvent/HealingSource)
+        // and RIDE_EVENT_PRE (no RidePokemonEvent) — RED features, drop/re-fit.
 
         DynamaxStartCallback.EVENT.register(CobbleEvents::dynamaxStarted);
         DynamaxEndCallback.EVENT.register(CobbleEvents::dynamaxEnded);
         UltraBurstCallback.EVENT.register(CobbleEvents::ultraBurst);
-    }
-
-    private static void ridePre(RidePokemonEvent.Pre event) {
-        if (event.getPokemon().getPokemon().getPersistentData().getBoolean("form_changing")) {
-            event.cancel();
-        }
-    }
-
-    private static void formChanged(FormeChangeEvent formeChangeEvent) {
-        Pokemon pokemon = formeChangeEvent.getPokemon().getEffectedPokemon();
-
-        if (pokemon.getSpecies().getName().equals("Greninja") && formeChangeEvent.getFormeName().equals("ash")) {
-            AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "bond/ash_greninja");
-        } else if (pokemon.getSpecies().getName().equals("Greninja") && pokemon.getAspects().contains("bond")) {
-            AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "bond/ash_battle_bond");
-        }
-
-        BattlePokemon battlePokemon = formeChangeEvent.getPokemon();
-        String formId = formeChangeEvent.getFormeName();
-
-        if (MegaShowdownConfig.debugMode) {
-            MegaShowdown.LOGGER.info(formId);
-        }
-
-        for (BattleFormChange battleFormChange : MegaShowdownDatapackRegister.BATTLE_FORM_CHANGE_REGISTRY) {
-            if (formeChangeEvent.getFormeName().equals(battleFormChange.showdownFormChangeId())
-                    && battleFormChange.pokemons().contains(pokemon.getSpecies().getName())
-                    && battleFormChange.aspects().validate_apply(pokemon)) {
-                Effect.getEffect(battleFormChange.effect()).applyEffectsBattle(pokemon,
-                        battleFormChange.aspects().aspectApply().aspects(),
-                        battleFormChange.aspects().aspectApply().pokemonProperties(),
-                        null,
-                        battlePokemon
-                );
-
-                AspectUtils.appendRevertDataPokemon(
-                        Effect.getEffect(battleFormChange.effect()),
-                        battleFormChange.aspects().aspectRevert().aspects(),
-                        battleFormChange.aspects().aspectRevert().pokemonProperties(),
-                        pokemon,
-                        "battle_end_revert"
-                );
-                return;
-            }
-        }
     }
 
     private static void dropShardPokemon(LootDroppedEvent event) {
@@ -188,7 +141,7 @@ public class CobbleEvents {
         }
     }
 
-    private static void pokemonSent(PokemonSentEvent.Post event) {
+    private static void pokemonSent(PokemonSentPostEvent event) {
         PokemonEntity pokemon = event.getPokemonEntity();
 
         if (pokemon.getPokemon().getPersistentData().getBoolean("is_tera") && MegaShowdownConfig.legacyTeraEffect) {
@@ -286,69 +239,7 @@ public class CobbleEvents {
         }
     }
 
-    private static void zMovesUsed(ZMoveUsedEvent event) {
-        PokemonEntity pokemonEntity = event.getPokemon().getEffectedPokemon().getEntity();
-        Pokemon pokemon = pokemonEntity.getPokemon();
-
-        AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "z/z_moves");
-
-        if (pokemon.getSpecies().getName().equals("Pikachu") && pokemon.getAspects().contains("partner-cap")) {
-            AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "bond/ash_pikachu");
-        }
-
-        GlowHandler.applyZGlow(pokemonEntity, RegistryLocator.getComponent(ZCrystal.class, pokemon.heldItem()));
-
-        Effect.getEffect("mega_showdown:z_move").applyEffectsBattle(pokemon, List.of(), Optional.empty(), null, event.getPokemon());
-    }
-
-    private static void healedPokemons(PokemonHealedEvent pokemonHealedEvent) {
-        ServerPlayer player = pokemonHealedEvent.getPokemon().getOwnerPlayer();
-        if (player == null || pokemonHealedEvent.getSource() != HealingSource.Force.INSTANCE) {
-            return;
-        }
-
-        ItemStack teraOrb = AccessoriesUtils.findFirstItemWithTag(player, MegaShowdownTags.Items.TERA_ORB);
-        if (teraOrb != ItemStack.EMPTY) {
-            teraOrb.setDamageValue(0);
-        }
-    }
-
-    private static void terrastallizationUsed(TerastallizationEvent event) {
-        PokemonEntity pokemonEntity = event.getPokemon().getEffectedPokemon().getEntity();
-        Pokemon pokemon = pokemonEntity.getPokemon();
-
-        Effect.getEffect("mega_showdown:tera_init_" + pokemon.getTeraType().showdownId().toLowerCase(Locale.ROOT)).applyEffectsBattle(pokemon, List.of(), Optional.empty(), null, event.getPokemon());
-
-        pokemonEntity.after(1.5f, () -> {
-            AspectPropertyType.INSTANCE.fromString("msd:tera_" + pokemon.getTeraType().showdownId()).apply(pokemon);
-            return Unit.INSTANCE;
-        });
-        AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "tera/terastallized");
-
-        AspectPropertyType.INSTANCE.fromString("play_tera").apply(pokemon);
-
-        pokemonEntity.after(3f, () -> {
-            UnaspectPropertyType.INSTANCE.fromString("play_tera").apply(pokemon);
-            return Unit.INSTANCE;
-        });
-
-        pokemon.getPersistentData().putBoolean("is_tera", true);
-        if (MegaShowdownConfig.legacyTeraEffect) {
-            GlowHandler.applyTeraGlow(pokemonEntity, "msd:tera_" + pokemon.getTeraType().showdownId());
-        }
-
-        ServerPlayer player = pokemon.getOwnerPlayer();
-        if (!PlayerUtils.hasPokemon(player, "Terapagos")) {
-            ItemStack teraOrb = AccessoriesUtils.findFirstItemWithTag(player, MegaShowdownTags.Items.TERA_ORB);
-            if (teraOrb != ItemStack.EMPTY) {
-                teraOrb.setDamageValue(teraOrb.getDamageValue() + 10);
-            }
-        }
-
-        event.getBattle().dispatchWaitingToFront(3.5f, () -> Unit.INSTANCE);
-    }
-
-    private static void hookBattlePre(BattleStartedEvent.Pre event) {
+    private static void hookBattlePre(BattleStartedPreEvent event) {
         AtomicBoolean cancelled = new AtomicBoolean(false);
         event.getBattle().getActivePokemon().forEach(pkmn -> {
             if (pkmn.getBattlePokemon().getEffectedPokemon().getAspects().contains("core-percent")) {
@@ -366,7 +257,7 @@ public class CobbleEvents {
         });
     }
 
-    private static void hookBattleStarted(BattleStartedEvent.Post event) {
+    private static void hookBattleStarted(BattleStartedPostEvent event) {
         if (MegaShowdownConfig.debugMode) {
             event.getBattle().setMute(false);
         }
@@ -374,15 +265,6 @@ public class CobbleEvents {
             battle.getPlayers().forEach(AspectUtils::revertPokemonsIfRequiredBattleEnd);
             return Unit.INSTANCE;
         }));
-    }
-
-    private static void megaEvolution(MegaEvolutionEvent event) {
-        AdvancementHelper.grantAdvancement(event.getPokemon().getOriginalPokemon().getOwnerPlayer(), "mega/mega_evolve");
-        Pokemon pokemon = event.getPokemon().getEntity().getPokemon();
-        MegaGimmick.megaEvolveInBattle(
-                pokemon,
-                event.getPokemon()
-        );
     }
 
     private static void heldItemChange(HeldItemEvent.Pre event) {

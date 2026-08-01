@@ -1,36 +1,25 @@
 package com.github.yajatkaul.mega_showdown.networking.client.packet;
 
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
 
+/** 1.20.1 backport: raw {@link FriendlyByteBuf} S2C packet. @see ConfigSyncPacket */
 public record InteractionWheelPacket(boolean shouldMega, boolean shouldUltra, boolean canMega,
-                                     boolean canUltra) implements CustomPacketPayload {
-    public static final ResourceLocation PACKET_ID = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "interaction_wheel_packet");
-    public static final Type<InteractionWheelPacket> TYPE = new Type<>(PACKET_ID);
+                                     boolean canUltra) {
+    public static final ResourceLocation PACKET_ID = new ResourceLocation(MegaShowdown.MOD_ID, "interaction_wheel_packet");
 
-    public static final StreamCodec<ByteBuf, InteractionWheelPacket> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL,
-            InteractionWheelPacket::shouldMega,
+    public static InteractionWheelPacket decode(FriendlyByteBuf buf) {
+        return new InteractionWheelPacket(buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
+    }
 
-            ByteBufCodecs.BOOL,
-            InteractionWheelPacket::shouldUltra,
-
-            ByteBufCodecs.BOOL,
-            InteractionWheelPacket::canMega,
-
-            ByteBufCodecs.BOOL,
-            InteractionWheelPacket::canUltra,
-
-            InteractionWheelPacket::new
-    );
-
-    @Override
-    public @NotNull Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public FriendlyByteBuf toBuffer() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeBoolean(shouldMega);
+        buf.writeBoolean(shouldUltra);
+        buf.writeBoolean(canMega);
+        buf.writeBoolean(canUltra);
+        return buf;
     }
 }

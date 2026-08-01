@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
 import com.github.yajatkaul.mega_showdown.networking.server.packet.SecretSwordMoveSwapPacket;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -12,7 +13,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class SecretSwordMoveSwapHandler {
-    public static void handle(SecretSwordMoveSwapPacket packet, NetworkManager.PacketContext context) {
+    public static void handle(FriendlyByteBuf buf, NetworkManager.PacketContext context) {
+        SecretSwordMoveSwapPacket packet = SecretSwordMoveSwapPacket.decode(buf);
         Player player = context.getPlayer();
 
         if (player instanceof ServerPlayer serverPlayer) {

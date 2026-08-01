@@ -1,7 +1,7 @@
 package com.github.yajatkaul.mega_showdown.utils
 
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
-import com.cobblemon.mod.common.net.messages.client.animation.PlayPosableAnimationPacket
+import com.cobblemon.mod.common.net.messages.client.animation.PlayPoseableAnimationPacket
 import com.cobblemon.mod.common.net.messages.client.effect.SpawnSnowstormEntityParticlePacket
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.Entity
@@ -9,7 +9,8 @@ import net.minecraft.world.entity.Entity
 class PokemonBehaviourHelper {
     companion object {
         fun playAnimation(pokemon: Entity, animations: Set<String>, expressions: List<String> = emptyList()) {
-            val playPoseableAnimationPacket = PlayPosableAnimationPacket(pokemon.id, animations, expressions)
+            // 1.5.2: PlayPoseableAnimationPacket(entityId, animations: Set, expressions: Set)
+            val playPoseableAnimationPacket = PlayPoseableAnimationPacket(pokemon.id, animations, expressions.toSet())
             playPoseableAnimationPacket.sendToPlayersAround(
                 pokemon.x,
                 pokemon.y,
@@ -26,12 +27,13 @@ class PokemonBehaviourHelper {
             targetEntity: PokemonEntity?,
             target: List<String>?
         ) {
+            // 1.5.2 SpawnSnowstormEntityParticlePacket only supports (effectId, entityId, locator:String).
+            // Source->target beam locators (1.6+) are unavailable; emit on the source entity's first locator.
+            // TODO(Phase 4): restore source/target beam particles if backported.
             val packet = SpawnSnowstormEntityParticlePacket(
                 particleId,
-                sourceEntityId = entity.id,
-                sourceLocators = source ?: listOf(),
-                targetedEntityId = targetEntity?.id,
-                targetLocators = target
+                entity.id,
+                source?.firstOrNull() ?: "root"
             )
 
             packet.sendToPlayersAround(

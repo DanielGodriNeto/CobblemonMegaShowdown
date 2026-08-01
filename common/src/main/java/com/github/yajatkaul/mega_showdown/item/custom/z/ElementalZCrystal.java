@@ -3,13 +3,15 @@ package com.github.yajatkaul.mega_showdown.item.custom.z;
 import com.cobblemon.mod.common.api.types.ElementalType;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
+import com.github.yajatkaul.mega_showdown.item.custom.RegistryComponentDefault;
 import com.github.yajatkaul.mega_showdown.item.custom.form_change.FormChangeHeldItem;
+import com.github.yajatkaul.mega_showdown.utils.RegistryLocator;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-public class ElementalZCrystal extends FormChangeHeldItem {
+public class ElementalZCrystal extends FormChangeHeldItem implements RegistryComponentDefault {
     private final ElementalType element;
     private final List<String> pokemons;
     private final boolean tradable;
@@ -49,5 +51,10 @@ public class ElementalZCrystal extends FormChangeHeldItem {
 
     public ElementalType getElement() {
         return element;
+    }
+
+    @Override
+    public String registryType() {
+        return RegistryLocator.Z_CRYSTAL_ITEM;
     }
 }

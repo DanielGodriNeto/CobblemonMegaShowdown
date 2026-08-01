@@ -6,9 +6,6 @@ import com.cobblemon.mod.common.advancement.criterion.PokemonInteractContext
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor
 import com.cobblemon.mod.common.api.callback.PartySelectCallbacks
-import com.cobblemon.mod.common.api.events.CobblemonEvents
-import com.cobblemon.mod.common.api.events.pokemon.healing.PokemonHealedEvent
-import com.cobblemon.mod.common.api.item.HealingSource
 import com.cobblemon.mod.common.api.text.red
 import com.cobblemon.mod.common.battles.BagItemActionResponse
 import com.cobblemon.mod.common.battles.BattleRegistry
@@ -30,17 +27,26 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 
-class MaxHoney(properties: Properties) : ToolTipItem(Properties()), HealingSource {
+class MaxHoney(properties: Properties) : ToolTipItem(Properties()) {
     val bagItem = object : BagItem {
         override val itemName = "item.mega_showdown.max_honey"
-        override val returnItem = Items.AIR
 
+        // 1.5.2 BagItem: canUse(battle, target) — no ItemStack param.
         override fun canUse(
-            stack: ItemStack,
             battle: PokemonBattle,
             target: BattlePokemon
         ): Boolean {
             return target.health <= 0
+        }
+
+        override fun canStillUse(
+            player: ServerPlayer,
+            battle: PokemonBattle,
+            actor: BattleActor,
+            target: BattlePokemon,
+            stack: ItemStack
+        ): Boolean {
+            return canUse(battle, target) && stack.isHeld(player)
         }
 
         override fun getShowdownInput(
@@ -70,7 +76,7 @@ class MaxHoney(properties: Properties) : ToolTipItem(Properties()), HealingSourc
                     PartySelectCallbacks.createBattleSelect(
                         player = player,
                         pokemon = battlePokemon,
-                        canSelect = { bagItem.canUse(stack, battle, it) }
+                        canSelect = { bagItem.canUse(battle, it) }
                     ) { bp ->
                         if (actor.canFitForcedAction() && bp.health <= 0 && battle.turn == turn && stack.isHeld(player)) {
                             player.playSound(CobblemonSounds.ITEM_USE, 1F, 1F)
@@ -82,7 +88,7 @@ class MaxHoney(properties: Properties) : ToolTipItem(Properties()), HealingSourc
                                 )
                             )
                             val stackName = BuiltInRegistries.ITEM.getKey(stack.item)
-                            stack.consume(1, player)
+                            if (!player.isCreative) stack.shrink(1)
                             CobblemonCriteria.POKEMON_INTERACT.trigger(
                                 player,
                                 PokemonInteractContext(bp.effectedPokemon.species.resourceIdentifier, stackName)
@@ -98,13 +104,9 @@ class MaxHoney(properties: Properties) : ToolTipItem(Properties()), HealingSourc
                     canSelect = Pokemon::isFainted
                 ) { pk ->
                     if (pk.isFainted() && !player.isInBattle() && stack.isHeld(player)) {
-                        var amount = pk.maxHealth
-                        CobblemonEvents.POKEMON_HEALED.postThen(
-                            PokemonHealedEvent(pk, amount, this),
-                            { return@createFromPokemon }) { event ->
-                            amount = event.amount
-                        }
-                        pk.currentHealth = amount
+                        // 1.5.2 has no PokemonHealedEvent/HealingSource; heal directly to full.
+                        // TODO(Phase 4): re-add heal event hook if a 1.5.2 equivalent is wired.
+                        pk.currentHealth = pk.hp
                         val stackName = BuiltInRegistries.ITEM.getKey(stack.item)
                         if (!player.isCreative) {
                             stack.shrink(1)

@@ -3,12 +3,9 @@ package com.github.yajatkaul.mega_showdown.api.lilycobble.networking.battle;
 import com.cobblemon.mod.common.api.battles.interpreter.BattleContext;
 import com.cobblemon.mod.common.battles.BattleSide;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
-import com.cobblemon.mod.common.entity.npc.NPCEntity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,13 +19,16 @@ public record BattleSideState(List<String> sideEffects, List<BattleActorState> a
             BattleActorState.CODEC.listOf().optionalFieldOf("actors", List.of()).forGetter(BattleSideState::actors)
     ).apply(instance, BattleSideState::new));
 
-    public static final StreamCodec<ByteBuf, BattleSideState> PACKET_CODEC = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()),
-            BattleSideState::sideEffects,
-            BattleActorState.PACKET_CODEC.apply(ByteBufCodecs.list()),
-            BattleSideState::actors,
-            BattleSideState::new
-    );
+    public static BattleSideState decode(FriendlyByteBuf buf) {
+        List<String> sideEffects = buf.readList(FriendlyByteBuf::readUtf);
+        List<BattleActorState> actors = buf.readList(BattleActorState::decode);
+        return new BattleSideState(sideEffects, actors);
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeCollection(sideEffects, FriendlyByteBuf::writeUtf);
+        buf.writeCollection(actors, (b, actor) -> actor.encode(b));
+    }
 
     public static BattleSideState of(BattleSide side) {
         return of(side, BattlePokemonState::hidden);
@@ -59,10 +59,6 @@ public record BattleSideState(List<String> sideEffects, List<BattleActorState> a
         return this.actors.stream().anyMatch(actor -> actor.isFor(player));
     }
 
-    public boolean isFor(NPCEntity npc) {
-        return this.actors.stream().anyMatch(actor -> actor.isFor(npc));
-    }
-
     private static void extractContext(Collection<String> mutableCollection, BattleSide side, BattleContext.Type contextType) {
         Collection<BattleContext> fullContext = side.getContextManager().get(contextType);
         if (fullContext == null) return;
@@ -74,9 +70,9 @@ public record BattleSideState(List<String> sideEffects, List<BattleActorState> a
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof BattleSideState(List<String> otherEffects, List<BattleActorState> otherActors)))
+        if (!(other instanceof BattleSideState os))
             return false;
-        return Objects.equals(this.sideEffects, otherEffects) && Objects.equals(this.actors, otherActors);
+        return Objects.equals(this.sideEffects, os.sideEffects()) && Objects.equals(this.actors, os.actors());
     }
 
     @Override

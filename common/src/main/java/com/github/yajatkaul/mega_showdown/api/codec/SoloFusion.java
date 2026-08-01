@@ -11,7 +11,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -59,7 +58,7 @@ public record SoloFusion(
         }
 
         RegistryAccess registryAccess = level.registryAccess();
-        PokemonStorge pokemonStorge = stack.getOrDefault(MegaShowdownDataComponents.POKEMON_STORAGE.get(), PokemonStorge.defaultStorage());
+        PokemonStorge pokemonStorge = MegaShowdownDataComponents.POKEMON_STORAGE.getOrDefault(stack, PokemonStorge.defaultStorage());
         Pokemon pokemonStored = pokemonStorge.getPokemon(registryAccess);
 
         PlayerPartyStore playerPartyStore = Cobblemon.INSTANCE.getStorage().getParty((ServerPlayer) player);
@@ -101,8 +100,8 @@ public record SoloFusion(
                 playerPartyStore.add(pokemonInside);
                 pokemon.getPersistentData().remove("fusion_forme");
 
-                stack.remove(MegaShowdownDataComponents.POKEMON_STORAGE.get());
-                stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown." + namespace + ".inactive"));
+                MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
+                stack.setHoverName(Component.translatable("item.mega_showdown." + namespace + ".inactive"));
             } else if (pokemonStored != null && isMain) {
                 if (aspect_conditions.validate_apply(pokemon)) {
                     Effect.getEffect(effect.get()).applyEffects(pokemon, aspect_conditions.aspectApply().aspects(), aspect_conditions.aspectApply().pokemonProperties(), null);
@@ -115,12 +114,12 @@ public record SoloFusion(
                 CompoundTag otherPokemonNbt = pokemonStored.saveToNBT(level.registryAccess(), new CompoundTag());
                 pokemon.getPersistentData().put("fusion_pokemon", otherPokemonNbt);
 
-                stack.remove(MegaShowdownDataComponents.POKEMON_STORAGE.get());
-                stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown." + namespace + ".inactive"));
+                MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
+                stack.setHoverName(Component.translatable("item.mega_showdown." + namespace + ".inactive"));
             } else if (pokemonStored == null && isFusion) {
                 pokemon.getPersistentData().putUUID("lastOwner", player.getUUID());
-                stack.set(MegaShowdownDataComponents.POKEMON_STORAGE.get(), pokemonStorge.save(registryAccess, pokemon));
-                stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown." + namespace + ".charged"));
+                MegaShowdownDataComponents.POKEMON_STORAGE.set(stack, pokemonStorge.save(registryAccess, pokemon));
+                stack.setHoverName(Component.translatable("item.mega_showdown." + namespace + ".charged"));
 
                 playerPartyStore.remove(pokemon);
             }
@@ -131,8 +130,8 @@ public record SoloFusion(
                 return InteractionResultHolder.pass(stack);
             }
             playerPartyStore.add(pokemonStored);
-            stack.remove(MegaShowdownDataComponents.POKEMON_STORAGE.get());
-            stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown." + namespace + ".inactive"));
+            MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
+            stack.setHoverName(Component.translatable("item.mega_showdown." + namespace + ".inactive"));
         }
 
         return InteractionResultHolder.pass(stack);
@@ -143,7 +142,7 @@ public record SoloFusion(
     }
 
     public void onDestroyed(ItemEntity itemEntity) {
-        PokemonStorge pokemonStorge = itemEntity.getItem().getOrDefault(MegaShowdownDataComponents.POKEMON_STORAGE.get(), PokemonStorge.defaultStorage());
+        PokemonStorge pokemonStorge = MegaShowdownDataComponents.POKEMON_STORAGE.getOrDefault(itemEntity.getItem(), PokemonStorge.defaultStorage());
         Pokemon pokemonStored = pokemonStorge.getPokemon(itemEntity.registryAccess());
 
         if (pokemonStored != null) {

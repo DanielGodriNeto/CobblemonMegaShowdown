@@ -15,7 +15,6 @@ import com.github.yajatkaul.mega_showdown.screen.custom.handler.ZygardeCubesScre
 import com.github.yajatkaul.mega_showdown.utils.PlayerUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -55,7 +54,7 @@ public class ZygardeCube extends ToolTipItem {
         }
         RegistryAccess registryAccess = level.registryAccess();
 
-        PokemonStorge pokemonStorge = stack.getOrDefault(MegaShowdownDataComponents.POKEMON_STORAGE.get(), PokemonStorge.defaultStorage());
+        PokemonStorge pokemonStorge = MegaShowdownDataComponents.POKEMON_STORAGE.getOrDefault(stack, PokemonStorge.defaultStorage());
         Pokemon storedPokemon = pokemonStorge.getPokemon(registryAccess);
 
         PlayerPartyStore playerPartyStore = Cobblemon.INSTANCE.getStorage().getParty((ServerPlayer) player);
@@ -68,7 +67,7 @@ public class ZygardeCube extends ToolTipItem {
             }
 
             if (pokemon.getAspects().contains("core-percent")) {
-                InventoryStorage inventoryStorage = stack.getOrDefault(MegaShowdownDataComponents.INVENTORY.get(), InventoryStorage.defaultStorage(2));
+                InventoryStorage inventoryStorage = MegaShowdownDataComponents.INVENTORY.getOrDefault(stack, InventoryStorage.defaultStorage(2));
                 SimpleContainer inventory = inventoryStorage.getInventory(registryAccess);
 
                 if (inventory.getItem(1).getCount() >= 5) {
@@ -80,7 +79,7 @@ public class ZygardeCube extends ToolTipItem {
                 ItemStack newStack = new ItemStack(MegaShowdownItems.ZYGARDE_CORE.get(), count);
                 inventory.setItem(1, newStack);
 
-                stack.set(MegaShowdownDataComponents.INVENTORY.get(), inventoryStorage.save(registryAccess, inventory));
+                MegaShowdownDataComponents.INVENTORY.set(stack, inventoryStorage.save(registryAccess, inventory));
 
                 if (pokemon.isPlayerOwned()) {
                     Cobblemon.INSTANCE.getStorage().getParty(pokemon.getOwnerPlayer()).remove(pokemon);
@@ -102,8 +101,8 @@ public class ZygardeCube extends ToolTipItem {
                                 .withStyle(ChatFormatting.RED), true);
                         return InteractionResultHolder.pass(stack);
                     }
-                    stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown.zygarde_cube.full"));
-                    stack.set(MegaShowdownDataComponents.POKEMON_STORAGE.get(), pokemonStorge.save(registryAccess, pokemon));
+                    stack.setHoverName(Component.translatable("item.mega_showdown.zygarde_cube.full"));
+                    MegaShowdownDataComponents.POKEMON_STORAGE.set(stack, pokemonStorge.save(registryAccess, pokemon));
                     playerPartyStore.remove(pokemon);
                     return InteractionResultHolder.success(stack);
                 } else {
@@ -121,8 +120,8 @@ public class ZygardeCube extends ToolTipItem {
 
             if (storedPokemon != null) {
                 playerPartyStore.add(storedPokemon);
-                stack.remove(MegaShowdownDataComponents.POKEMON_STORAGE.get());
-                stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown.zygarde_cube.empty"));
+                MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
+                stack.setHoverName(Component.translatable("item.mega_showdown.zygarde_cube.empty"));
 
                 return InteractionResultHolder.success(stack);
             } else if (blockHitResult.getType() == HitResult.Type.BLOCK &&

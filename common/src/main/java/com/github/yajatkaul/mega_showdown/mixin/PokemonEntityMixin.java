@@ -59,7 +59,7 @@ public abstract class PokemonEntityMixin implements PokemonEntityDuck {
         Pokemon pokemon = self.getPokemon();
 
         if (self.isBattling()) {
-            NetworkManager.sendToPlayer(player, new InteractionWheelPacket(false, false, false, false));
+            NetworkManager.sendToPlayer(player, InteractionWheelPacket.PACKET_ID, new InteractionWheelPacket(false, false, false, false).toBuffer());
         } else if (pokemon.getOwnerPlayer() == player) {
             boolean shouldPokemonMega = (SpeciesFeatureAssignments.getFeatures(pokemon.getSpecies()).contains("mega_evolution") || pokemon.getSpecies().getFeatures().contains("mega_evolution"));
             boolean shouldPokemonUltra = pokemon.getSpecies().getName().equals("Necrozma");
@@ -67,7 +67,7 @@ public abstract class PokemonEntityMixin implements PokemonEntityDuck {
             boolean canPokemonMega = MegaGimmick.isMega(pokemon) || MegaGimmick.canMega(pokemon);
             boolean canPokemonUltra = UltraGimmick.isUltra(pokemon) || UltraGimmick.canUltraBurst(pokemon);
 
-            NetworkManager.sendToPlayer(player, new InteractionWheelPacket(shouldPokemonMega, shouldPokemonUltra, canPokemonMega, canPokemonUltra));
+            NetworkManager.sendToPlayer(player, InteractionWheelPacket.PACKET_ID, new InteractionWheelPacket(shouldPokemonMega, shouldPokemonUltra, canPokemonMega, canPokemonUltra).toBuffer());
         }
     }
 

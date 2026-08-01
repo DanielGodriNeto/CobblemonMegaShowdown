@@ -23,6 +23,7 @@ public class WeatherEffect extends AbstractFieldHandler {
             }
         }
 
+        if (weather == null) return null;
         return switch (weather) {
             case "raindance" -> ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "weather_rain");
             case "sunnyday" -> ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "sundrop");
@@ -30,7 +31,7 @@ public class WeatherEffect extends AbstractFieldHandler {
             case "snow" -> ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "weather_snow");
             case "desolateland" -> ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "weather_desolateland");
             case "primordialsea" -> ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "weather_primordialsea");
-            case null, default -> null;
+            default -> null;
         };
     }
 }

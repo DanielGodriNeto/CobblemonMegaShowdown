@@ -4,6 +4,8 @@ import com.github.yajatkaul.mega_showdown.api.codec.*;
 import com.github.yajatkaul.mega_showdown.components.MegaShowdownDataComponents;
 import com.github.yajatkaul.mega_showdown.datapack.MegaShowdownDatapackRegister;
 import com.github.yajatkaul.mega_showdown.gimmick.MegaGimmick;
+import com.github.yajatkaul.mega_showdown.item.custom.RegistryComponentDefault;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,8 +20,19 @@ public class RegistryLocator {
     public static final String Z_CRYSTAL_ITEM = "z_crystal_item";
 
     public static <T> T getComponent(Class<T> type, ItemStack stack) {
-        ResourceLocation resourceLocation = stack.get(MegaShowdownDataComponents.RESOURCE_LOCATION_COMPONENT.get());
-        String regType = stack.getOrDefault(MegaShowdownDataComponents.REGISTRY_TYPE_COMPONENT.get(), "null");
+        ResourceLocation resourceLocation = MegaShowdownDataComponents.RESOURCE_LOCATION_COMPONENT.get(stack);
+        String regType = MegaShowdownDataComponents.REGISTRY_TYPE_COMPONENT.getOrDefault(stack, "null");
+
+        // 1.20.1 has no default components: fall back to the item's built-in registry type/id
+        // (the resource-location default was always the item's own registry key).
+        if (stack.getItem() instanceof RegistryComponentDefault defaults) {
+            if (regType.equals("null")) {
+                regType = defaults.registryType();
+            }
+            if (resourceLocation == null) {
+                resourceLocation = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            }
+        }
 
         return switch (regType) {
             case DU_FUSION -> type == DuFusion.class ?

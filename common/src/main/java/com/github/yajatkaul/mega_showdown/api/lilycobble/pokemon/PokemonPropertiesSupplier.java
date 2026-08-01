@@ -2,9 +2,7 @@ package com.github.yajatkaul.mega_showdown.api.lilycobble.pokemon;
 
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.function.Supplier;
 
@@ -16,7 +14,14 @@ import java.util.function.Supplier;
  */
 public record PokemonPropertiesSupplier(String underlying) implements Supplier<PokemonProperties> {
     public static final Codec<PokemonPropertiesSupplier> CODEC = Codec.STRING.xmap(PokemonPropertiesSupplier::new, PokemonPropertiesSupplier::underlying);
-    public static final StreamCodec<ByteBuf, PokemonPropertiesSupplier> PACKET_CODEC = ByteBufCodecs.STRING_UTF8.map(PokemonPropertiesSupplier::new, PokemonPropertiesSupplier::underlying);
+
+    public static PokemonPropertiesSupplier decode(FriendlyByteBuf buf) {
+        return new PokemonPropertiesSupplier(buf.readUtf());
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeUtf(underlying);
+    }
 
     public PokemonPropertiesSupplier(PokemonProperties properties) {
         this(properties.asString(" "));

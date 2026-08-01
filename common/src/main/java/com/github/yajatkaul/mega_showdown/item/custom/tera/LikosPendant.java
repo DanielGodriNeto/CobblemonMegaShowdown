@@ -14,8 +14,10 @@ import io.wispforest.accessories.api.AccessoriesContainer;
 import io.wispforest.accessories.data.SlotTypeLoader;
 import io.wispforest.accessories.impl.ExpandedSimpleContainer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -28,7 +30,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -92,16 +93,20 @@ public class LikosPendant extends ToolTipItem {
 
         if (entity.level().isClientSide) return;
 
-        int tick = stack.getOrDefault(MegaShowdownDataComponents.LIKO_PENDANT_TICK_COMPONENT.get(), MegaShowdownConfig.likoPendentDuration);
+        int tick = MegaShowdownDataComponents.LIKO_PENDANT_TICK_COMPONENT.getOrDefault(stack, MegaShowdownConfig.likoPendentDuration);
 
         if (tick > 0) {
             tick--;
-            stack.set(MegaShowdownDataComponents.LIKO_PENDANT_TICK_COMPONENT.get(), tick);
+            MegaShowdownDataComponents.LIKO_PENDANT_TICK_COMPONENT.set(stack, tick);
 
             if (tick % 20 == 0) {
                 Component loreLine = Component.literal(ticksToTime(tick))
                         .withStyle(ChatFormatting.WHITE);
-                stack.set(DataComponents.LORE, new ItemLore(List.of(loreLine)));
+                // 1.20.1 has no LORE data component: write display lore as JSON-serialized NBT.
+                CompoundTag display = stack.getOrCreateTagElement("display");
+                ListTag loreTag = new ListTag();
+                loreTag.add(StringTag.valueOf(Component.Serializer.toJson(loreLine)));
+                display.put("Lore", loreTag);
             }
         }
 

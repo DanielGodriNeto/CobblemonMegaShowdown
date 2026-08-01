@@ -10,11 +10,8 @@ import com.cobblemon.mod.common.pokemon.status.PersistentStatusContainer;
 import com.github.yajatkaul.mega_showdown.api.lilycobble.pokemon.PokemonPropertiesSupplier;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -39,13 +36,26 @@ public record BattlePokemonState(
             Codec.STRING.listOf().optionalFieldOf("move").forGetter(BattlePokemonState::moves)
     ).apply(instance, BattlePokemonState::new));
 
-    public static final StreamCodec<ByteBuf, BattlePokemonState> PACKET_CODEC = StreamCodec.composite(
-            BattlePokemonStateP1.PACKET_CODEC,
-            BattlePokemonStateP1::fromState,
-            BattlePokemonStateP2.PACKET_CODEC,
-            BattlePokemonStateP2::fromState,
-            BattlePokemonState::fromPacket
-    );
+    public static BattlePokemonState decode(FriendlyByteBuf buf) {
+        UUID uuid = buf.readUUID();
+        Optional<PokemonPropertiesSupplier> properties = buf.readOptional(PokemonPropertiesSupplier::decode);
+        double healthPercentage = buf.readDouble();
+        Optional<String> status = buf.readOptional(FriendlyByteBuf::readUtf);
+        Optional<String> item = buf.readOptional(FriendlyByteBuf::readUtf);
+        Map<String, Integer> statChanges = buf.readMap(FriendlyByteBuf::readUtf, FriendlyByteBuf::readInt);
+        Optional<List<String>> moves = buf.readOptional(b -> b.readList(FriendlyByteBuf::readUtf));
+        return new BattlePokemonState(uuid, properties, healthPercentage, status, item, statChanges, moves);
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeUUID(uuid);
+        buf.writeOptional(pokemonProperties, (b, p) -> p.encode(b));
+        buf.writeDouble(healthPercentage);
+        buf.writeOptional(status, FriendlyByteBuf::writeUtf);
+        buf.writeOptional(item, FriendlyByteBuf::writeUtf);
+        buf.writeMap(statChanges, FriendlyByteBuf::writeUtf, FriendlyByteBuf::writeInt);
+        buf.writeOptional(moves, (b, list) -> b.writeCollection(list, FriendlyByteBuf::writeUtf));
+    }
 
     /**
      * Creates a BattlePokemonState that hides all information not normally known to the player.
@@ -151,73 +161,25 @@ public record BattlePokemonState(
         );
     }
 
-    private static BattlePokemonState fromPacket(BattlePokemonStateP1 part1, BattlePokemonStateP2 part2) {
-        return new BattlePokemonState(part1.uuid, part1.properties, part1.healthPercentage, part2.status, part2.item, part2.statChanges, part2.moves);
-    }
-
     public boolean isAlive() {
         return this.healthPercentage > 0;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof BattlePokemonState(
-                UUID otherUUID,
-                Optional<PokemonPropertiesSupplier> otherProperties,
-                double otherPercentage,
-                Optional<String> otherStatus,
-                Optional<String> otherItem,
-                Map<String, Integer> otherStats,
-                Optional<List<String>> otherMoves
-        ))) return false;
-        return Double.compare(this.healthPercentage, otherPercentage) == 0
-                && Objects.equals(this.uuid, otherUUID)
-                && Objects.equals(this.status, otherStatus)
-                && Objects.equals(this.item, otherItem)
-                && Objects.equals(this.moves, otherMoves)
-                && Objects.equals(this.statChanges, otherStats)
-                && Objects.equals(this.pokemonProperties, otherProperties);
+        if (!(o instanceof BattlePokemonState os)) return false;
+        return Double.compare(this.healthPercentage, os.healthPercentage()) == 0
+                && Objects.equals(this.uuid, os.uuid())
+                && Objects.equals(this.status, os.status())
+                && Objects.equals(this.item, os.item())
+                && Objects.equals(this.moves, os.moves())
+                && Objects.equals(this.statChanges, os.statChanges())
+                && Objects.equals(this.pokemonProperties, os.pokemonProperties());
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(this.uuid, this.pokemonProperties, this.healthPercentage, this.status, this.item, this.statChanges, this.moves);
-    }
-
-    private record BattlePokemonStateP1(UUID uuid, Optional<PokemonPropertiesSupplier> properties,
-                                        double healthPercentage) {
-        private static final StreamCodec<ByteBuf, BattlePokemonStateP1> PACKET_CODEC = StreamCodec.composite(
-                UUIDUtil.STREAM_CODEC,
-                BattlePokemonStateP1::uuid,
-                ByteBufCodecs.optional(PokemonPropertiesSupplier.PACKET_CODEC),
-                BattlePokemonStateP1::properties,
-                ByteBufCodecs.DOUBLE,
-                BattlePokemonStateP1::healthPercentage,
-                BattlePokemonStateP1::new
-        );
-
-        private static BattlePokemonStateP1 fromState(BattlePokemonState state) {
-            return new BattlePokemonStateP1(state.uuid, state.pokemonProperties, state.healthPercentage);
-        }
-    }
-
-    private record BattlePokemonStateP2(Optional<String> status, Optional<String> item,
-                                        Map<String, Integer> statChanges, Optional<List<String>> moves) {
-        private static final StreamCodec<ByteBuf, BattlePokemonStateP2> PACKET_CODEC = StreamCodec.composite(
-                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8),
-                BattlePokemonStateP2::status,
-                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8),
-                BattlePokemonStateP2::item,
-                ByteBufCodecs.map(Object2ObjectOpenHashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.INT),
-                BattlePokemonStateP2::statChanges,
-                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())),
-                BattlePokemonStateP2::moves,
-                BattlePokemonStateP2::new
-        );
-
-        private static BattlePokemonStateP2 fromState(BattlePokemonState state) {
-            return new BattlePokemonStateP2(state.status, state.item, state.statChanges, state.moves);
-        }
     }
 
     @Override

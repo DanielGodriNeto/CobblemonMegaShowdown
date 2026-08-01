@@ -11,7 +11,6 @@ import com.github.yajatkaul.mega_showdown.item.custom.ToolTipItem;
 import com.github.yajatkaul.mega_showdown.utils.PlayerUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -71,7 +70,7 @@ public class SoloFusion extends ToolTipItem {
         }
 
         RegistryAccess registryAccess = level.registryAccess();
-        PokemonStorge pokemonStorge = stack.getOrDefault(MegaShowdownDataComponents.POKEMON_STORAGE.get(), PokemonStorge.defaultStorage());
+        PokemonStorge pokemonStorge = MegaShowdownDataComponents.POKEMON_STORAGE.getOrDefault(stack, PokemonStorge.defaultStorage());
         Pokemon pokemonStored = pokemonStorge.getPokemon(registryAccess);
 
         PlayerPartyStore playerPartyStore = Cobblemon.INSTANCE.getStorage().getParty((ServerPlayer) player);
@@ -105,8 +104,8 @@ public class SoloFusion extends ToolTipItem {
                 playerPartyStore.add(pokemonInside);
                 pokemon.getPersistentData().remove("fusion_forme");
 
-                stack.remove(MegaShowdownDataComponents.POKEMON_STORAGE.get());
-                stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown." + namespace + ".inactive"));
+                MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
+                stack.setHoverName(Component.translatable("item.mega_showdown." + namespace + ".inactive"));
             } else if (pokemonStored != null && isMain) {
                 Effect.getEffect(effectId).applyEffects(pokemon, applyAspect, Optional.empty(), null);
                 pokemon.setTradeable(false);
@@ -114,12 +113,12 @@ public class SoloFusion extends ToolTipItem {
                 CompoundTag otherPokemonNbt = pokemonStored.saveToNBT(level.registryAccess(), new CompoundTag());
                 pokemon.getPersistentData().put("fusion_pokemon", otherPokemonNbt);
 
-                stack.remove(MegaShowdownDataComponents.POKEMON_STORAGE.get());
-                stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown." + namespace + ".inactive"));
+                MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
+                stack.setHoverName(Component.translatable("item.mega_showdown." + namespace + ".inactive"));
             } else if (pokemonStored == null && isFusion) {
                 pokemon.getPersistentData().putUUID("lastOwner", player.getUUID());
-                stack.set(MegaShowdownDataComponents.POKEMON_STORAGE.get(), pokemonStorge.save(registryAccess, pokemon));
-                stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown." + namespace + ".charged"));
+                MegaShowdownDataComponents.POKEMON_STORAGE.set(stack, pokemonStorge.save(registryAccess, pokemon));
+                stack.setHoverName(Component.translatable("item.mega_showdown." + namespace + ".charged"));
 
                 playerPartyStore.remove(pokemon);
             }
@@ -130,8 +129,8 @@ public class SoloFusion extends ToolTipItem {
                 return InteractionResultHolder.pass(stack);
             }
             playerPartyStore.add(pokemonStored);
-            stack.remove(MegaShowdownDataComponents.POKEMON_STORAGE.get());
-            stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.mega_showdown." + namespace + ".inactive"));
+            MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
+            stack.setHoverName(Component.translatable("item.mega_showdown." + namespace + ".inactive"));
         }
 
         return InteractionResultHolder.pass(stack);
@@ -143,7 +142,7 @@ public class SoloFusion extends ToolTipItem {
 
     @Override
     public void onDestroyed(ItemEntity itemEntity) {
-        PokemonStorge pokemonStorge = itemEntity.getItem().getOrDefault(MegaShowdownDataComponents.POKEMON_STORAGE.get(), PokemonStorge.defaultStorage());
+        PokemonStorge pokemonStorge = MegaShowdownDataComponents.POKEMON_STORAGE.getOrDefault(itemEntity.getItem(), PokemonStorge.defaultStorage());
         Pokemon pokemonStored = pokemonStorge.getPokemon(itemEntity.registryAccess());
 
         if (pokemonStored != null) {

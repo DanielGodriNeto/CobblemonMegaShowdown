@@ -47,7 +47,9 @@ object NewMove {
             pp,
             priority,
             critRatio,
-            effectChances.toTypedArray()
+            effectChances.toTypedArray(),
+            // 1.5.2 MoveTemplate requires a trailing actionEffect (ActionEffectTimeline); none for datapack moves.
+            null
         )
 
         return move
