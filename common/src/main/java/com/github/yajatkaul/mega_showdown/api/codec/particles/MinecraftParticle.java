@@ -51,7 +51,7 @@ public record MinecraftParticle(
                 String[] partsParticle;
                 partsParticle = particle_apply.split(":");
 
-                ResourceLocation custom_particle_id = ResourceLocation.fromNamespaceAndPath(partsParticle[0], partsParticle[1]);
+                ResourceLocation custom_particle_id = new ResourceLocation(partsParticle[0], partsParticle[1]);
                 ParticleType<?> particleType = BuiltInRegistries.PARTICLE_TYPE.get(custom_particle_id);
 
                 double entityWidth = context.getBbWidth();
@@ -112,7 +112,7 @@ public record MinecraftParticle(
                 String[] partsParticle;
                 partsParticle = particle_revert.split(":");
 
-                ResourceLocation custom_particle_id = ResourceLocation.fromNamespaceAndPath(partsParticle[0], partsParticle[1]);
+                ResourceLocation custom_particle_id = new ResourceLocation(partsParticle[0], partsParticle[1]);
                 ParticleType<?> particleType = BuiltInRegistries.PARTICLE_TYPE.get(custom_particle_id);
 
                 double entityWidth = context.getBbWidth();

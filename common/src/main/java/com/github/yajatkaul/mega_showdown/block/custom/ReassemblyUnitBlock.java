@@ -13,7 +13,7 @@ import com.github.yajatkaul.mega_showdown.components.MegaShowdownDataComponents;
 import com.github.yajatkaul.mega_showdown.components.PokemonStorge;
 import com.github.yajatkaul.mega_showdown.item.MegaShowdownItems;
 import com.github.yajatkaul.mega_showdown.item.custom.form_change.ZygardeCube;
-import com.mojang.serialization.MapCodec;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,7 +58,6 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
             = EnumProperty.create("reassemble_stage", ReassemblyUnitBlockEntity.ReassembleStage.class);
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final MapCodec<ReassemblyUnitBlock> CODEC = simpleCodec(ReassemblyUnitBlock::new);
     private static final VoxelShape UPPER_SHAPE = Block.box(0, 0, 0, 16, 16, 16);
     private static final VoxelShape LOWER_SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
@@ -71,17 +70,17 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected @NotNull VoxelShape getShape(BlockState state, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    public @NotNull VoxelShape getShape(BlockState state, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return state.getValue(HALF) == DoubleBlockHalf.UPPER ? UPPER_SHAPE : LOWER_SHAPE;
     }
 
     @Override
-    protected @NotNull RenderShape getRenderShape(BlockState blockState) {
+    public @NotNull RenderShape getRenderShape(BlockState blockState) {
         return RenderShape.MODEL;
     }
 
     @Override
-    protected @NotNull BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+    public @NotNull BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         DoubleBlockHalf doubleblockhalf = blockState.getValue(HALF);
         if (direction.getAxis() != Direction.Axis.Y || doubleblockhalf == DoubleBlockHalf.LOWER != (direction == Direction.UP) || blockState2.is(this) && blockState2.getValue(HALF) != doubleblockhalf) {
             return doubleblockhalf == DoubleBlockHalf.LOWER && direction == Direction.DOWN && !blockState.canSurvive(levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
@@ -96,7 +95,7 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @NotNull BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         DoubleBlockHalf doubleblockhalf = blockState.getValue(HALF);
         if (doubleblockhalf == DoubleBlockHalf.UPPER) {
             BlockPos blockpos = blockPos.below();
@@ -107,7 +106,7 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
                 level.levelEvent(player, 2001, blockpos, Block.getId(blockstate));
             }
         }
-        return super.playerWillDestroy(level, blockPos, blockState, player);
+        super.playerWillDestroy(level, blockPos, blockState, player);
     }
 
     @Nullable
@@ -128,11 +127,6 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, HALF, REASSEMBLE_STAGE);
-    }
-
-    @Override
-    protected @NotNull MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     public ReassemblyUnitBlockEntity getMainPart(BlockState blockState, BlockPos pos, Level level) {
@@ -246,7 +240,7 @@ public class ReassemblyUnitBlock extends BaseEntityBlock {
                         new FlagSpeciesFeature("power-construct", true).apply(zygarde);
                     }
                     Cobblemon.INSTANCE.getStorage().getParty((ServerPlayer) player).add(zygarde);
-                    itemStack.consume(1, player);
+                    ItemUtils.consume(itemStack, 1, player);
                     blockEntity.setStage(ReassemblyUnitBlockEntity.ReassembleStage.IDLE);
                     return InteractionResult.SUCCESS;
                 }

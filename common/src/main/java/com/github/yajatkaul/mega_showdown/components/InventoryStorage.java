@@ -10,8 +10,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.Optional;
-
 public record InventoryStorage(
         CompoundTag tag,
         int count
@@ -40,7 +38,7 @@ public record InventoryStorage(
                 CompoundTag entry = new CompoundTag();
                 entry.putByte("Slot", (byte) i);
 
-                Tag encodedStack = stack.save(registryAccess);
+                Tag encodedStack = stack.save(new CompoundTag());
                 entry.put("Item", encodedStack);
 
                 itemsList.add(entry);
@@ -65,13 +63,10 @@ public record InventoryStorage(
 
             CompoundTag itemTag = entry.getCompound("Item");
 
-            Optional<ItemStack> optionalStack = ItemStack.parse(registryAccess, itemTag);
-
-            optionalStack.ifPresent(stack -> {
-                if (!stack.isEmpty() && slot < inventory.getContainerSize()) {
-                    inventory.setItem(slot, stack);
-                }
-            });
+            ItemStack stack = ItemStack.of(itemTag);
+            if (!stack.isEmpty() && slot < inventory.getContainerSize()) {
+                inventory.setItem(slot, stack);
+            }
         }
 
         return inventory;

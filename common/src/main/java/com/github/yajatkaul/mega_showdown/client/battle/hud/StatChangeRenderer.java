@@ -28,7 +28,9 @@ public final class StatChangeRenderer {
         int startingX = isLeft ? startingLeftX : startingRightX;
 
         int x = startingX;
-        int y = isCompact ? BattleOverlay.VERTICAL_INSET + order * BattleOverlay.COMPACT_TILE_HEIGHT : BattleOverlay.VERTICAL_INSET + BattleOverlay.TILE_HEIGHT - 1;
+        // TODO(Phase 3): 1.5.2's BattleOverlay has no compact mode (no COMPACT_TILE_HEIGHT) and BattleOverlayMixin
+        // always passes isCompact = false, so this branch is unreachable; TILE_HEIGHT stands in for the constant.
+        int y = isCompact ? BattleOverlay.VERTICAL_INSET + order * BattleOverlay.TILE_HEIGHT : BattleOverlay.VERTICAL_INSET + BattleOverlay.TILE_HEIGHT - 1;
 
         int iterations = 0;
 

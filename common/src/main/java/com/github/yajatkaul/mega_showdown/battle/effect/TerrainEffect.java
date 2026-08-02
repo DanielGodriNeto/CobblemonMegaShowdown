@@ -5,7 +5,6 @@ import com.cobblemon.mod.common.api.types.ElementalType;
 import com.cobblemon.mod.common.api.types.ElementalTypes;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ScalableParticleOptionsBase;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -57,10 +56,10 @@ public class TerrainEffect extends AbstractFieldHandler {
     @Nullable
     private static ElementalType getTypeForTerrain(String terrain) {
         return switch (terrain) {
-            case "mistyterrain" -> ElementalTypes.FAIRY;
-            case "electricterrain" -> ElementalTypes.ELECTRIC;
-            case "grassyterrain" -> ElementalTypes.GRASS;
-            case "psychicterrain" -> ElementalTypes.PSYCHIC;
+            case "mistyterrain" -> ElementalTypes.INSTANCE.getFAIRY();
+            case "electricterrain" -> ElementalTypes.INSTANCE.getELECTRIC();
+            case "grassyterrain" -> ElementalTypes.INSTANCE.getGRASS();
+            case "psychicterrain" -> ElementalTypes.INSTANCE.getPSYCHIC();
             default -> null;
         };
     }
@@ -84,7 +83,7 @@ public class TerrainEffect extends AbstractFieldHandler {
         }
     }
 
-    static ScalableParticleOptionsBase getDustParticleForType(ElementalType type, float scale) {
+    static DustParticleOptions getDustParticleForType(ElementalType type, float scale) {
         return new DustParticleOptions(Vec3.fromRGB24(type.getHue()).toVector3f(), scale);
     }
 }

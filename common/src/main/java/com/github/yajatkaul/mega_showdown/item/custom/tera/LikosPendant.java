@@ -79,7 +79,7 @@ public class LikosPendant extends ToolTipItem {
                 player.setItemInHand(interactionHand, ItemStack.EMPTY);
 
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
+                        SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1.0f, 1.0f);
                 break;
             }
         }
@@ -148,9 +148,9 @@ public class LikosPendant extends ToolTipItem {
             SoundEvent soundEvent = BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.tryParse("mega_showdown:terapagos_spawn"));
             Vec3 entityPos = terapagos.position();
             PokemonBehaviourHelper.Companion.snowStormPartileSpawner(
-                    terapagos, ResourceLocation.parse("cobblemon:pendant_effect"), List.of("target"), null, null
+                    terapagos, new ResourceLocation("cobblemon:pendant_effect"), List.of("target"), null, null
             );
-            terapagos.level().playSound(
+            ((Level) terapagos.level()).playSound(
                     null, entityPos.x, entityPos.y, entityPos.z,
                     soundEvent,
                     SoundSource.PLAYERS, 0.6f, 1f

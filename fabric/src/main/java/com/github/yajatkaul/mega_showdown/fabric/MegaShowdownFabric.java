@@ -16,13 +16,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import com.cobblemon.mod.relocations.graalvm.polyglot.Value;
+import org.graalvm.polyglot.Value;
 
 public final class MegaShowdownFabric implements ModInitializer {
     public static void generateModWorldGen() {
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(Biomes.LUSH_CAVES),
                 GenerationStep.Decoration.VEGETAL_DECORATION, ResourceKey.create(Registries.PLACED_FEATURE,
-                        ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "max_mushroom_placed_key"))
+                        new ResourceLocation(MegaShowdown.MOD_ID, "max_mushroom_placed_key"))
         );
     }
 

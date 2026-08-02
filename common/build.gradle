@@ -17,7 +17,17 @@ sourceSets {
 
 dependencies {
     modCompileOnly "net.fabricmc:fabric-loader:$project.fabric_loader_version"
+    // Compile-only: the Accessories "common" API (CanUnequipCallback) hard-references
+    // Fabric API's net.fabricmc.fabric.api.util.TriState and .event.Event. Needed to
+    // compile the accessories integration; platform modules supply the runtime impl.
+    modCompileOnly "net.fabricmc.fabric-api:fabric-api:$project.fabric_api_version"
     modImplementation "dev.architectury:architectury:$project.architectury_api_version"
+
+    // MixinExtras annotations (@WrapOperation, @WrapWithCondition, @Local, ...).
+    // Fabric Loader 0.16.14 bundles MixinExtras 0.4.1 at runtime; declare the
+    // matching version here only so the annotations resolve at compile time.
+    compileOnly "io.github.llamalad7:mixinextras-common:0.4.1"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:0.4.1"
 
     modCompileOnly "io.wispforest:accessories-common:${project.accessories_version}"
     modCompileOnly "com.cobblemon:mod:${project.cobblemon_version}"

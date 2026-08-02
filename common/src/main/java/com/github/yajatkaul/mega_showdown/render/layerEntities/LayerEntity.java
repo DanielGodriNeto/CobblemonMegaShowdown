@@ -1,8 +1,9 @@
 package com.github.yajatkaul.mega_showdown.render.layerEntities;
 
 import com.cobblemon.mod.common.client.entity.PokemonClientDelegate;
-import com.cobblemon.mod.common.client.render.models.blockbench.PosableState;
+import com.cobblemon.mod.common.client.render.models.blockbench.PoseableEntityState;
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext;
+import com.cobblemon.mod.common.entity.generic.GenericBedrockEntity;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,12 +11,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 
 public class LayerEntity {
-    public final PosableState state;
+    public final PoseableEntityState<GenericBedrockEntity> state;
     public float ticks;
     protected double animSeconds = 0.0;
     protected long lastTimeNs = -1L;
 
-    public LayerEntity(PosableState state) {
+    public LayerEntity(PoseableEntityState<GenericBedrockEntity> state) {
         this.state = state;
     }
 

@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public record SoundCodec(
@@ -28,7 +29,7 @@ public record SoundCodec(
         if (soundEvent == null) {
             MegaShowdown.LOGGER.error("Invalid Sound, sound id: {}", id);
         } else {
-            context.level().playSound(
+            ((Level) context.level()).playSound(
                     null, entityPos.x, entityPos.y, entityPos.z,
                     soundEvent,
                     SoundSource.PLAYERS, vol, pitch

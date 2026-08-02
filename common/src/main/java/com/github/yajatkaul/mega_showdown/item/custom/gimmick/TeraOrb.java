@@ -42,7 +42,7 @@ public class TeraOrb extends ToolTipItem {
                 player.setItemInHand(hand, ItemStack.EMPTY);
 
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
+                        SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1.0f, 1.0f);
                 break;
             }
         }

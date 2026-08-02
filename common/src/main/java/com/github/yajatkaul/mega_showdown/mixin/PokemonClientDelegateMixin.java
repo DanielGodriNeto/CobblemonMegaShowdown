@@ -26,7 +26,7 @@ public abstract class PokemonClientDelegateMixin {
     public void inject(EntityDataAccessor<?> data, CallbackInfo ci) {
         var currentAspects = currentEntity.getAspects();
         var pokemon = currentEntity.getPokemon();
-        pokemon.setForcedAspects(currentAspects);
+        pokemon.setAspects(currentAspects);
         pokemon.updateForm();
         currentEntity.refreshDimensions();
     }

@@ -1,8 +1,8 @@
 package com.github.yajatkaul.mega_showdown.block.block_entity.renderer;
 
-import com.cobblemon.mod.common.client.render.models.blockbench.PosableModel;
+import com.cobblemon.mod.common.client.render.models.blockbench.PoseableEntityModel;
+import com.cobblemon.mod.common.client.render.models.blockbench.repository.BlockEntityModelRepository;
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext;
-import com.cobblemon.mod.common.client.render.models.blockbench.repository.VaryingModelRepository;
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
 import com.github.yajatkaul.mega_showdown.block.block_entity.MegaStoneStandEntity;
 import com.github.yajatkaul.mega_showdown.block.block_entity.renderer.state.MegaStoneStandState;
@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.Collections;
@@ -22,11 +23,10 @@ import java.util.Set;
 
 public class MegaStoneStandRenderer implements BlockEntityRenderer<MegaStoneStandEntity> {
     private final RenderContext context = new RenderContext();
-    private final ResourceLocation poserId = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "mega_stone_stand");
+    private final ResourceLocation poserId = new ResourceLocation(MegaShowdown.MOD_ID, "mega_stone_stand");
 
     public MegaStoneStandRenderer(BlockEntityRendererProvider.Context context) {
-        this.context.put(RenderContext.Companion.getRENDER_STATE(), RenderContext.RenderState.BLOCK);
-        this.context.put(RenderContext.Companion.getDO_QUIRKS(), true);
+        this.context.put(RenderContext.Companion.getRENDER_STATE(), RenderContext.RenderState.WORLD);
     }
 
     @Override
@@ -34,12 +34,10 @@ public class MegaStoneStandRenderer implements BlockEntityRenderer<MegaStoneStan
         Set<String> aspects = Collections.emptySet();
 
         MegaStoneStandState state = blockEntity.state;
-        state.setCurrentAspects(aspects);
         state.updatePartialTicks(tickDelta);
 
-        PosableModel model = VaryingModelRepository.INSTANCE.getPoser(poserId, state);
-        model.context = context;
-        var texture = VaryingModelRepository.INSTANCE.getTexture(poserId, state);
+        PoseableEntityModel<Entity> model = BlockEntityModelRepository.INSTANCE.getPoser(poserId, aspects);
+        var texture = BlockEntityModelRepository.INSTANCE.getTexture(poserId, aspects, 0f);
         var vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutout(texture));
         model.setBufferProvider(multiBufferSource);
         state.setCurrentModel(model);
@@ -47,7 +45,6 @@ public class MegaStoneStandRenderer implements BlockEntityRenderer<MegaStoneStan
         context.put(RenderContext.Companion.getASPECTS(), aspects);
         context.put(RenderContext.Companion.getTEXTURE(), texture);
         context.put(RenderContext.Companion.getSPECIES(), poserId);
-        context.put(RenderContext.Companion.getPOSABLE_STATE(), state);
 
         poseStack.pushPose();
 
@@ -62,7 +59,7 @@ public class MegaStoneStandRenderer implements BlockEntityRenderer<MegaStoneStan
 
         poseStack.translate(1.0, 0, 0);
 
-        model.applyAnimations(
+        model.setupAnimStateful(
                 null,
                 state,
                 0f,
@@ -71,11 +68,11 @@ public class MegaStoneStandRenderer implements BlockEntityRenderer<MegaStoneStan
                 0f,
                 0f
         );
-        model.render(context, poseStack, vertexConsumer, packedLight, overlay, -0x1);
+        model.render(context, poseStack, vertexConsumer, packedLight, overlay, 1F, 1F, 1F, 1F);
         model.withLayerContext(
-                multiBufferSource, state, VaryingModelRepository.INSTANCE.getLayers(poserId, state),
+                multiBufferSource, state, BlockEntityModelRepository.INSTANCE.getLayers(poserId, aspects),
                 () -> {
-                    model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1);
+                    model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
                     return Unit.INSTANCE;
                 }
         );

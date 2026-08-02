@@ -2,6 +2,7 @@ package com.github.yajatkaul.mega_showdown.api.codec;
 
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -44,11 +45,11 @@ public record FormChangeInteractItem(
 
             if (aspect_conditions.validate_apply(pokemon)) {
                 Effect.getEffect(effect.get()).applyEffects(pokemon, aspect_conditions.aspectApply().aspects(), aspect_conditions.aspectApply().pokemonProperties(), null);
-                stack.consume(consume, livingEntity);
+                ItemUtils.consume(stack, consume, livingEntity);
                 return InteractionResult.SUCCESS;
             } else if (aspect_conditions.validate_revert(pokemon)) {
                 Effect.getEffect(effect.get()).revertEffects(pokemon, aspect_conditions.aspectRevert().aspects(), aspect_conditions.aspectRevert().pokemonProperties(), null);
-                stack.consume(consume, livingEntity);
+                ItemUtils.consume(stack, consume, livingEntity);
                 return InteractionResult.SUCCESS;
             }
         }

@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class AdvancementHelper {
     public static void grantAdvancement(ServerPlayer player, String advancementId) {
-        ResourceLocation advancementLocation = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "mega_showdown/" + advancementId);
+        ResourceLocation advancementLocation = new ResourceLocation(MegaShowdown.MOD_ID, "mega_showdown/" + advancementId);
 
         if (player == null || player.getServer() == null) {
             return;

@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -32,13 +33,13 @@ public class PokemonSelectingBlock extends Block {
     }
 
     @Override
-    protected @NotNull InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    public @NotNull InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         if (player.level().isClientSide) {
             return InteractionResult.SUCCESS;
         }
 
         Item item = BuiltInRegistries.ITEM.get(this.id);
-        PokemonBattle battle = BattleRegistry.getBattleByParticipatingPlayer((ServerPlayer) player);
+        PokemonBattle battle = BattleRegistry.INSTANCE.getBattleByParticipatingPlayer((ServerPlayer) player);
 
         if (!canUseInBattle && battle != null) return InteractionResult.FAIL;
 

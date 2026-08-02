@@ -30,7 +30,7 @@ public class DormantCrystal extends CrystalBlock {
     }
 
     @Override
-    protected @NotNull VoxelShape getShape(BlockState state, BlockGetter arg2, BlockPos arg3, CollisionContext arg4) {
+    public @NotNull VoxelShape getShape(BlockState state, BlockGetter arg2, BlockPos arg3, CollisionContext arg4) {
         return switch (state.getValue(AmethystClusterBlock.FACING)) {
             case DOWN -> SHAPE_DOWN;
             case NORTH -> SHAPE_NORTH;

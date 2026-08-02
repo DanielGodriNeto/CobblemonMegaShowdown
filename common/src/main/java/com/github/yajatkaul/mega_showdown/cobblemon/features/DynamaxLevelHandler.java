@@ -30,13 +30,13 @@ public class DynamaxLevelHandler {
             display.setColour(new Vec3(198, 0, 0));
             display.setName("cobblemon.ui.stats.dynamax_level");
             display.setUnderlay(MiscUtilsKt.cobblemonResource("textures/gui/summary/summary_stats_other_bar.png"));
-            display.setOverlay(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/stats/dynamax_level.png"));
+            display.setOverlay(new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/stats/dynamax_level.png"));
             DynamaxLevel.setDisplay(display);
         }
     }
 
     public static void register() {
-        GlobalSpeciesFeatures.register(KEY, DynamaxLevel);
+        GlobalSpeciesFeatures.INSTANCE.register(KEY, DynamaxLevel);
     }
 
     public static void update(Pokemon pokemon) {

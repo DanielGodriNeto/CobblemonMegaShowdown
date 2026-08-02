@@ -3,7 +3,6 @@ package com.github.yajatkaul.mega_showdown.block.block_entity;
 import com.github.yajatkaul.mega_showdown.block.MegaShowdownBlockEntities;
 import com.github.yajatkaul.mega_showdown.block.custom.ReassemblyUnitBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
@@ -33,9 +32,9 @@ public class ReassemblyUnitBlockEntity extends BlockEntity {
 
         if (be.cookTime >= be.maxCookTime && be.maxCookTime > 0) {
             ReassembleStage finishedStage = switch (be.stage) {
-                case ReassembleStage.COOKING_10 -> ReassembleStage.FINISHED_10;
-                case ReassembleStage.COOKING_50 -> ReassembleStage.FINISHED_50;
-                case ReassembleStage.COOKING_100 -> ReassembleStage.FINISHED_100;
+                case COOKING_10 -> ReassembleStage.FINISHED_10;
+                case COOKING_50 -> ReassembleStage.FINISHED_50;
+                case COOKING_100 -> ReassembleStage.FINISHED_100;
                 default -> ReassembleStage.IDLE;
             };
             be.stage = finishedStage;
@@ -109,16 +108,16 @@ public class ReassemblyUnitBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putInt("CookTime", cookTime);
         tag.putInt("MaxCookTime", maxCookTime);
         tag.putString("Stage", stage.name());
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.cookTime = tag.getInt("CookTime");
         this.maxCookTime = tag.getInt("MaxCookTime");
         this.stage = ReassembleStage.valueOf(tag.getString("Stage"));

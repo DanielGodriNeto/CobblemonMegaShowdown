@@ -3,7 +3,7 @@ package com.github.yajatkaul.mega_showdown.mixin.battle;
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
-import com.cobblemon.mod.common.api.storage.player.GeneralPlayerData;
+import com.cobblemon.mod.common.api.storage.player.PlayerData;
 import com.cobblemon.mod.common.battles.ShowdownActionRequest;
 import com.cobblemon.mod.common.battles.ShowdownMoveset;
 import com.github.yajatkaul.mega_showdown.gimmick.GimmickTurnCheck;
@@ -29,10 +29,10 @@ public class ShowdownActionRequestMixin {
 
     @Inject(method = "sanitize", at = @At("TAIL"), remap = false)
     private void afterSanitize(PokemonBattle battle, BattleActor battleActor, CallbackInfo ci) {
-        ResourceLocation dynamaxBandId = ResourceLocation.fromNamespaceAndPath("cobblemon", "dynamax_band");
+        ResourceLocation dynamaxBandId = new ResourceLocation("cobblemon", "dynamax_band");
 
         for (ServerPlayer player : battle.getPlayers()) {
-            GeneralPlayerData data = Cobblemon.INSTANCE.getPlayerDataManager().getGenericData(player);
+            PlayerData data = Cobblemon.INSTANCE.getPlayerData().get(player);
             boolean hasBand = data.getKeyItems().contains(dynamaxBandId);
 
             if (player.getUUID().equals(battleActor.getUuid())) {

@@ -98,7 +98,6 @@ public class SoloFusion extends ToolTipItem {
 
                 Pokemon pokemonInside =
                         Pokemon.Companion.loadFromNBT(
-                                level.registryAccess(),
                                 pokemon.getPersistentData().getCompound("fusion_pokemon")
                         );
                 playerPartyStore.add(pokemonInside);
@@ -110,7 +109,7 @@ public class SoloFusion extends ToolTipItem {
                 Effect.getEffect(effectId).applyEffects(pokemon, applyAspect, Optional.empty(), null);
                 pokemon.setTradeable(false);
 
-                CompoundTag otherPokemonNbt = pokemonStored.saveToNBT(level.registryAccess(), new CompoundTag());
+                CompoundTag otherPokemonNbt = pokemonStored.saveToNBT(new CompoundTag());
                 pokemon.getPersistentData().put("fusion_pokemon", otherPokemonNbt);
 
                 MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
@@ -143,7 +142,7 @@ public class SoloFusion extends ToolTipItem {
     @Override
     public void onDestroyed(ItemEntity itemEntity) {
         PokemonStorge pokemonStorge = MegaShowdownDataComponents.POKEMON_STORAGE.getOrDefault(itemEntity.getItem(), PokemonStorge.defaultStorage());
-        Pokemon pokemonStored = pokemonStorge.getPokemon(itemEntity.registryAccess());
+        Pokemon pokemonStored = pokemonStorge.getPokemon(itemEntity.level().registryAccess());
 
         if (pokemonStored != null) {
             if (itemEntity.getOwner() instanceof ServerPlayer player) {

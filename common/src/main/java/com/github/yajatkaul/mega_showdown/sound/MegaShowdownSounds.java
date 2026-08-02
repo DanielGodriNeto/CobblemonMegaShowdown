@@ -24,7 +24,7 @@ public class MegaShowdownSounds {
     public static final RegistrySupplier<SoundEvent> TERAPAGOS_SPAWN = registerSoundEvent("terapagos_spawn");
 
     private static RegistrySupplier<SoundEvent> registerSoundEvent(String name) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, name);
+        ResourceLocation id = new ResourceLocation(MegaShowdown.MOD_ID, name);
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
     }
 

@@ -83,7 +83,7 @@ public class BattleHUD {
                     BattlePokemonMemory pokemon = memory.get(battlePokemonState.uuid());
                     if (pokemon == null) continue; // Should never happen, but just in case
 
-                    TeamPreviewWidget widget = isLeft ? teamPreviews.getFirst() : teamPreviews.getLast();
+                    TeamPreviewWidget widget = isLeft ? teamPreviews.get(0) : teamPreviews.get(teamPreviews.size() - 1);
                     widget.addPartyMember(new PokeballPreviewWidget(isLeft, pokemon));
                 }
             });
@@ -124,7 +124,7 @@ public class BattleHUD {
                     if (battle.getSpectating()) isLeft = side.equals(battle.getSide2());
                     else isLeft = side.equals(battle.getSide1());
 
-                    TeamPreviewWidget widget = isLeft ? teamPreviews.getFirst() : teamPreviews.getLast();
+                    TeamPreviewWidget widget = isLeft ? teamPreviews.get(0) : teamPreviews.get(teamPreviews.size() - 1);
                     widget.addPartyMember(new PokeballPreviewWidget(isLeft, pokemonMemory));
                 }
             }
@@ -150,8 +150,8 @@ public class BattleHUD {
                     if (status == null) pokemonMemory.setStatus(null);
                     else pokemonMemory.setStatus(status.getStatus().getShowdownName());
 
-                    if (!teamPreviews.getFirst().hasPartyMember(pokemon.getUuid()))
-                        teamPreviews.getFirst().addPartyMember(new PokeballPreviewWidget(true, pokemonMemory));
+                    if (!teamPreviews.get(0).hasPartyMember(pokemon.getUuid()))
+                        teamPreviews.get(0).addPartyMember(new PokeballPreviewWidget(true, pokemonMemory));
                 }
             }
         }
@@ -314,7 +314,7 @@ public class BattleHUD {
                                 // The pokemon maybe took an attack
                                 if (content2.getArgs()[1] instanceof Component moveText && moveText.getContents() instanceof TranslatableContents moveContent) {
                                     String moveName = moveContent.getKey().replace("cobblemon.move.", "");
-                                    if (Moves.getByNameOrDummy(moveName).getDamageCategory() != DamageCategories.INSTANCE.getSTATUS()) {
+                                    if (Moves.INSTANCE.getByNameOrDummy(moveName).getDamageCategory() != DamageCategories.INSTANCE.getSTATUS()) {
                                         OwnedPokemon owned = OwnedPokemon.fromTextArg(content2.getArgs()[2]);
                                         BattlePokemonMemory mem = getOrCreateMemory(getPokemon(battle, owned));
                                         if (mem != null) mem.confirmNoIllusion();

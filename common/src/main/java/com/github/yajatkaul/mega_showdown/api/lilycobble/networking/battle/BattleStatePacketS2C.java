@@ -56,7 +56,7 @@ public record BattleStatePacketS2C(List<String> fieldEffects,
     public static BattleStatePacketS2C of(Function<BattlePokemon, BattlePokemonState> stateCreator, List<BattleSide> sides) {
         if (sides.isEmpty()) return NULL_PACKET;
 
-        Set<String> fieldEffects = getFieldEffects(sides.getFirst().getBattle());
+        Set<String> fieldEffects = getFieldEffects(sides.get(0).getBattle());
         List<BattleSideState> sideStates = sides.stream().map(side -> BattleSideState.of(side, stateCreator)).toList();
         return new BattleStatePacketS2C(fieldEffects, sideStates);
     }
@@ -83,7 +83,7 @@ public record BattleStatePacketS2C(List<String> fieldEffects,
 
     public Optional<BattleSideState> getSide1() {
         if (this.sides.isEmpty()) return Optional.empty();
-        return Optional.of(this.sides.getFirst());
+        return Optional.of(this.sides.get(0));
     }
 
     public Optional<BattleSideState> getSide2() {

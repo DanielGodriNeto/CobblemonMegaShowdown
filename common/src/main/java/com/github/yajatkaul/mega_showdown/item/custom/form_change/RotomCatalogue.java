@@ -69,7 +69,7 @@ public class RotomCatalogue extends MSDPokemonSelectingItem {
         }
 
         if (currentIndex + 1 > form_apply_order.size() - 1) {
-            Effect.getEffect(effects_apply_order.getFirst()).applyEffects(pokemon, List.of(form_aspect_apply_order.getFirst()), Optional.empty(), null);
+            Effect.getEffect(effects_apply_order.get(0)).applyEffects(pokemon, List.of(form_aspect_apply_order.get(0)), Optional.empty(), null);
         } else {
             Effect.getEffect(effects_apply_order.get(currentIndex + 1)).applyEffects(pokemon, List.of(form_aspect_apply_order.get(currentIndex + 1)), Optional.empty(), null);
         }

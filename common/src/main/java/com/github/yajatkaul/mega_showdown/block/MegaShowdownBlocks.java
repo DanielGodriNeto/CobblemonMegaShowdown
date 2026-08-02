@@ -19,7 +19,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -95,13 +97,14 @@ public class MegaShowdownBlocks {
     public static final RegistrySupplier<Block> POLISHED_MEGA_METEOROID_BLOCK = registerMeteoroidBlock("polished_mega_meteorid_block");
 
     public static final RegistrySupplier<Block> KEYSTONE_ORE = registerBlock("keystone_ore",
-            () -> new DropExperienceBlock(UniformInt.of(6, 9),
+            () -> new DropExperienceBlock(
                     BlockBehaviour
                             .Properties.of()
                             .strength(3f)
                             .mapColor(MapColor.COLOR_PURPLE)
                             .requiresCorrectToolForDrops()
-                            .sound(SoundType.AMETHYST)),
+                            .sound(SoundType.AMETHYST),
+                    UniformInt.of(6, 9)),
             MegaShowdownTabs.MEGA_TAB);
     public static final RegistrySupplier<Block> KEYSTONE_BLOCK = registerBlock(
             "keystone_block",
@@ -182,7 +185,7 @@ public class MegaShowdownBlocks {
                         .mapColor(MapColor.COLOR_PURPLE)
                         .requiresCorrectToolForDrops()
                         .sound(SoundType.STONE),
-                ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, name),
+                new ResourceLocation(MegaShowdown.MOD_ID, name),
                 false
         ));
 
@@ -194,7 +197,7 @@ public class MegaShowdownBlocks {
 
     private static RegistrySupplier<Block> registerFlowerPlotBlock(String name, Supplier<Block> block) {
         return BLOCKS.register(name, () -> new FlowerPotBlock(block.get(),
-                BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_ALLIUM)
+                BlockBehaviour.Properties.copy(Blocks.POTTED_ALLIUM)
                         .noOcclusion()
                         .instabreak()
         ));
@@ -202,12 +205,12 @@ public class MegaShowdownBlocks {
 
     private static RegistrySupplier<Block> registerMeteoroidOre(String name) {
         RegistrySupplier<Block> blockSupplier = BLOCKS.register(name, () -> new DropExperienceBlock(
-                UniformInt.of(3, 6),
                 BlockBehaviour.Properties.of()
                         .strength(3f)
                         .mapColor(MapColor.COLOR_PURPLE)
                         .requiresCorrectToolForDrops()
-                        .sound(SoundType.STONE)
+                        .sound(SoundType.STONE),
+                UniformInt.of(3, 6)
         ));
 
         MegaShowdownItems.ITEMS.register(name,
@@ -250,7 +253,7 @@ public class MegaShowdownBlocks {
         RegistrySupplier<Block> blockSupplier = BLOCKS.register(name, block);
         MegaShowdownItems.ITEMS.register(name, () -> new BlockItem(blockSupplier.get(), new Item.Properties().arch$tab(tab)) {
             @Override
-            public void appendHoverText(ItemStack arg, TooltipContext arg2, List<Component> list, TooltipFlag arg3) {
+            public void appendHoverText(ItemStack arg, @Nullable Level arg2, List<Component> list, TooltipFlag arg3) {
                 list.add(Component.translatable("tooltip.mega_showdown." + name + ".tooltip"));
                 super.appendHoverText(arg, arg2, list, arg3);
             }

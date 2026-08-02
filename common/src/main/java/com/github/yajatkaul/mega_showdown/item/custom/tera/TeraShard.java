@@ -6,6 +6,7 @@ import com.github.yajatkaul.mega_showdown.advancement.AdvancementHelper;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.item.MegaShowdownItems;
 import com.github.yajatkaul.mega_showdown.item.custom.MSDPokemonSelectingItem;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import com.github.yajatkaul.mega_showdown.utils.ParticlesList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,7 +34,7 @@ public class TeraShard extends MSDPokemonSelectingItem {
         final int required_shards = MegaShowdownConfig.teraShardRequired;
 
         if (itemStack.getCount() >= required_shards) {
-            itemStack.consume(required_shards, player);
+            ItemUtils.consume(itemStack, required_shards, player);
 
             if (itemStack.getItem() == MegaShowdownItems.STELLAR_TERA_SHARD.get()) {
                 AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "tera/change_tera_stellar");
@@ -47,7 +48,7 @@ public class TeraShard extends MSDPokemonSelectingItem {
             AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "tera/change_tera");
         } else {
             player.displayClientMessage(Component.translatable("message.mega_showdown.tera_requirements", required_shards)
-                    .withColor(0xFF0000), true);
+                    .withStyle(style -> style.withColor(0xFF0000)), true);
         }
 
         return InteractionResultHolder.success(itemStack);

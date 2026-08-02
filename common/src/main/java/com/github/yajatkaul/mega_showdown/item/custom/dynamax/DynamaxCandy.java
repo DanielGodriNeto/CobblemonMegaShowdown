@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.advancement.AdvancementHelper;
 import com.github.yajatkaul.mega_showdown.item.custom.MSDPokemonSelectingItem;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import com.github.yajatkaul.mega_showdown.utils.ParticlesList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -29,7 +30,7 @@ public class DynamaxCandy extends MSDPokemonSelectingItem {
         if (pokemon.getDmaxLevel() < Cobblemon.config.getMaxDynamaxLevel()) {
             pokemon.setDmaxLevel(pokemon.getDmaxLevel() + 1);
 
-            player.displayClientMessage(Component.translatable("message.mega_showdown.dmax_level_up", pokemon.getDisplayName(false), pokemon.getDmaxLevel())
+            player.displayClientMessage(Component.translatable("message.mega_showdown.dmax_level_up", pokemon.getDisplayName(), pokemon.getDmaxLevel())
                     .withStyle(ChatFormatting.GREEN), true);
 
             if (pokemon.getDmaxLevel() == Cobblemon.config.getMaxDynamaxLevel()) {
@@ -41,7 +42,7 @@ public class DynamaxCandy extends MSDPokemonSelectingItem {
             } else {
                 ParticlesList.otherDynamaxLevelUpParticles.apply(pokemon.getEntity());
             }
-            itemStack.consume(1, player);
+            ItemUtils.consume(itemStack, 1, player);
 
             return InteractionResultHolder.success(itemStack);
         } else {

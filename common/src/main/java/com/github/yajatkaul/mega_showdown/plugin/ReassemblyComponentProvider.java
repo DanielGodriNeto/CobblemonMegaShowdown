@@ -32,7 +32,7 @@ public enum ReassemblyComponentProvider implements IBlockComponentProvider, ISer
                 int remainingTicks = maxCookTime - cookTime;
 
                 IElementHelper elements = IElementHelper.get();
-                IElement icon = elements.item(new ItemStack(MegaShowdownItems.ZYGARDE_CUBE), 0.5f).size(new Vec2(10, 10)).translate(new Vec2(0, -1));
+                IElement icon = elements.item(new ItemStack(MegaShowdownItems.ZYGARDE_CUBE.get()), 0.5f).size(new Vec2(10, 10)).translate(new Vec2(0, -1));
                 iTooltip.add(icon);
                 if (state == 0) {
                     iTooltip.append(Component.translatable("ui.mega_showdown.idle"));

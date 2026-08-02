@@ -7,6 +7,7 @@ import com.cobblemon.mod.common.api.moves.*;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.api.pokemon.feature.FlagSpeciesFeature;
 import com.cobblemon.mod.common.api.pokemon.feature.StringSpeciesFeature;
+import com.cobblemon.mod.common.api.pokemon.moves.Learnset;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
@@ -15,8 +16,9 @@ import com.cobblemon.mod.common.net.messages.client.battle.BattleTransformPokemo
 import com.cobblemon.mod.common.net.messages.client.battle.BattleUpdateTeamPokemonPacket;
 import com.cobblemon.mod.common.net.messages.client.pokemon.update.AbilityUpdatePacket;
 import com.cobblemon.mod.common.pokemon.Pokemon;
-import com.cobblemon.mod.common.pokemon.properties.UnaspectPropertyType;
+import com.github.yajatkaul.mega_showdown.MegaShowdown;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
+import com.github.yajatkaul.mega_showdown.cobblemon.aspect.ForcedAspectProvider;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.gimmick.MaxGimmick;
 import com.github.yajatkaul.mega_showdown.gimmick.MegaGimmick;
@@ -37,6 +39,23 @@ import java.util.stream.StreamSupport;
 
 public class AspectUtils {
     public static final Set<UUID> battleDisconnecter = new HashSet<>();
+
+    // 1.5.2 backport: Cobblemon 1.5.2 removed AspectPropertyType/UnaspectPropertyType, and has no
+    // forced aspects on Pokemon either. Custom aspects (msd:*, play_tera, ...) are contributed by
+    // our own ForcedAspectProvider, which reads them back out of the Pokemon's persistent data.
+    public static void addForcedAspect(Pokemon pokemon, String aspect) {
+        Set<String> forced = ForcedAspectProvider.read(pokemon);
+        if (forced.add(aspect)) {
+            ForcedAspectProvider.write(pokemon, forced);
+        }
+    }
+
+    public static void removeForcedAspect(Pokemon pokemon, String aspect) {
+        Set<String> forced = ForcedAspectProvider.read(pokemon);
+        if (forced.remove(aspect)) {
+            ForcedAspectProvider.write(pokemon, forced);
+        }
+    }
 
     public static void applyAspects(Pokemon pokemon, List<String> aspects) {
         for (String aspect : aspects) {
@@ -59,9 +78,31 @@ public class AspectUtils {
         cleanMoveset(pokemon);
     }
 
+    /**
+     * 1.5.2's {@link Learnset} exposes neither {@code allLegalMoves} nor {@code legacyMoves}
+     * (both are later additions), so the legal set is rebuilt from the individual move lists.
+     */
+    private static Set<String> legalMoveNames(Pokemon pokemon) {
+        Learnset learnset = pokemon.getForm().getMoves();
+        Set<String> names = new HashSet<>();
+
+        learnset.getLevelUpMoves().values().forEach(moves -> moves.forEach(move -> names.add(move.getName())));
+
+        List.of(
+                learnset.getEggMoves(),
+                learnset.getTutorMoves(),
+                learnset.getTmMoves(),
+                learnset.getFormChangeMoves(),
+                List.copyOf(learnset.getEvolutionMoves())
+        ).forEach(moves -> moves.forEach(move -> names.add(move.getName())));
+
+        return names;
+    }
+
     private static void cleanMoveset(Pokemon pokemon) {
         MoveSet moveSet = pokemon.getMoveSet();
         BenchedMoves benchedMoves = pokemon.getBenchedMoves();
+        Set<String> legalMoves = legalMoveNames(pokemon);
         if (moveSet.getMoves()
                 .stream()
                 .anyMatch(m -> m.getName().equals("sketch"))) {
@@ -79,12 +120,8 @@ public class AspectUtils {
                 if (move == null) continue;
 
                 MoveTemplate template = move.getTemplate();
-                boolean isLegal = pokemon.getForm().getMoves().getAllLegalMoves().stream()
-                        .anyMatch(m -> m.getName().equals(template.getName()));
-                boolean isLegacy = pokemon.getForm().getMoves().getLegacyMoves().stream()
-                        .anyMatch(m -> m.getName().equals(template.getName()));
 
-                if (!isLegal && !isLegacy) {
+                if (!legalMoves.contains(template.getName())) {
                     moveSet.setMove(i, null);
                 }
             }
@@ -98,12 +135,7 @@ public class AspectUtils {
                 BenchedMove benchedMove = iterator.next();
                 MoveTemplate template = benchedMove.getMoveTemplate();
 
-                boolean isLegal = pokemon.getForm().getMoves().getAllLegalMoves().stream()
-                        .anyMatch(m -> m.getName().equals(template.getName()));
-                boolean isLegacy = pokemon.getForm().getMoves().getLegacyMoves().stream()
-                        .anyMatch(m -> m.getName().equals(template.getName()));
-
-                if (!isLegal && !isLegacy) {
+                if (!legalMoves.contains(template.getName())) {
                     iterator.remove();
                 }
             }
@@ -122,10 +154,10 @@ public class AspectUtils {
         Tag encoded =
                 EffectPair.CODEC.listOf()
                         .encodeStart(NbtOps.INSTANCE, existing)
-                        .getOrThrow();
+                        .getOrThrow(false, MegaShowdown.LOGGER::error);
 
         pokemon.getPersistentData().put(tagName, encoded);
-        pokemon.onChange(null);
+        pokemon.getAnyChangeObservable().emit(pokemon);
     }
 
     public static List<EffectPair> getRevertDataPokemon(Pokemon pokemon, String tagName) {
@@ -244,12 +276,13 @@ public class AspectUtils {
 
         if (pokemon.getPersistentData().getBoolean("is_tera") || pokemon.getAspects().stream().anyMatch((s) -> s.startsWith("msd:tera_"))) {
             pokemon.getAspects().stream().filter(a -> a.startsWith("msd:tera_")).forEach(name -> {
-                UnaspectPropertyType.INSTANCE.fromString(name).apply(pokemon);
+                removeForcedAspect(pokemon, name);
             });
-            UnaspectPropertyType.INSTANCE.fromString("play_tera").apply(pokemon);
-            if (pokemon.getEntity() instanceof PokemonEntity pokemonEntity) {
+            removeForcedAspect(pokemon, "play_tera");
+            PokemonEntity pokemonEntity = pokemon.getEntity();
+            if (pokemonEntity != null) {
                 if (MegaShowdownConfig.legacyTeraEffect) {
-                    pokemon.getEntity().setGlowingTag(false);
+                    pokemonEntity.setGlowingTag(false);
                     if (pokemonEntity.level() instanceof ServerLevel serverLevel) {
                         ServerScoreboard scoreboard = serverLevel.getScoreboard();
                         scoreboard.removePlayerFromTeam(pokemonEntity.getScoreboardName());
@@ -263,7 +296,7 @@ public class AspectUtils {
             if (pokemon.getAspects().contains("gmax")) {
                 Effect.getEffect("mega_showdown:dynamax").revertEffects(pokemon, List.of("dynamax_form=none"), Optional.empty(), null);
             } else {
-                UnaspectPropertyType.INSTANCE.fromString("msd:dmax").apply(pokemon);
+                removeForcedAspect(pokemon, "msd:dmax");
                 Effect.getEffect("mega_showdown:dynamax").revertEffects(pokemon, List.of(), Optional.empty(), null);
             }
             if (pokemon.getEntity() != null) {

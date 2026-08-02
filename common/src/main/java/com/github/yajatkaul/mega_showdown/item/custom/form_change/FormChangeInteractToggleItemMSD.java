@@ -3,6 +3,7 @@ package com.github.yajatkaul.mega_showdown.item.custom.form_change;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
 import com.github.yajatkaul.mega_showdown.item.custom.MSDPokemonSelectingItem;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.ItemStack;
@@ -55,11 +56,11 @@ public class FormChangeInteractToggleItemMSD extends MSDPokemonSelectingItem {
         }
 
         if (currentIndex + 1 > form_apply_order.size() - 1) {
-            Effect.getEffect(effectIds.getFirst()).applyEffects(pokemon, List.of(form_aspect_apply_order.getFirst()), Optional.empty(), null);
+            Effect.getEffect(effectIds.get(0)).applyEffects(pokemon, List.of(form_aspect_apply_order.get(0)), Optional.empty(), null);
         } else {
             Effect.getEffect(effectIds.get(currentIndex + 1)).applyEffects(pokemon, List.of(form_aspect_apply_order.get(currentIndex + 1)), Optional.empty(), null);
         }
-        itemStack.consume(consume, serverPlayer);
+        ItemUtils.consume(itemStack, consume, serverPlayer);
 
         return InteractionResultHolder.success(itemStack);
     }

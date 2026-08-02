@@ -19,10 +19,13 @@ public abstract class ShaderInstanceMixin {
     private String name;
 
     @SuppressWarnings("UnstableApiUsage")
-    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/resources/ResourceLocation;withDefaultNamespace(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;"), allow = 1)
+    // 1.20.1's ShaderInstance ctor builds the path with `new ResourceLocation(String)`; the static
+    // ResourceLocation.withDefaultNamespace(String) factory this used to wrap is 1.21-only.
+    @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;"), allow = 1)
     private ResourceLocation modifyId(String id, Operation<ResourceLocation> original) {
         if ((Object) this instanceof IrisIgnoreShader) {
-            return FabricShaderProgram.rewriteAsId(id, this.name);
+            // 1.20.1's FabricShaderProgram.rewriteAsId returns a String, not a ResourceLocation.
+            return new ResourceLocation(FabricShaderProgram.rewriteAsId(id, this.name));
         }
 
         return original.call(id);

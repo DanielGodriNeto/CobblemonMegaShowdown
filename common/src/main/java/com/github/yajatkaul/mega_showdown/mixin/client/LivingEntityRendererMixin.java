@@ -1,7 +1,6 @@
 package com.github.yajatkaul.mega_showdown.mixin.client;
 
-import com.cobblemon.mod.common.client.entity.PokemonClientDelegate;
-import com.cobblemon.mod.common.client.render.models.blockbench.repository.VaryingModelRepository;
+import com.cobblemon.mod.common.client.render.models.blockbench.repository.PokemonModelRepository;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.render.renderTypes.MSDRenderTypes;
@@ -49,13 +48,11 @@ public class LivingEntityRendererMixin<T extends LivingEntity, M extends EntityM
             return originalCall.call(buffer, original);
         }
 
-        PokemonClientDelegate delegate =
-                (PokemonClientDelegate) pokemon.getDelegate();
-
         ResourceLocation texture =
-                VaryingModelRepository.INSTANCE.getTexture(
+                PokemonModelRepository.INSTANCE.getTexture(
                         pokemon.getPokemon().getSpecies().getResourceIdentifier(),
-                        delegate
+                        pokemon.getAspects(),
+                        0f
                 );
 
         return buffer.getBuffer(MSDRenderTypes.pokemonShader(texture, aspect.get()));

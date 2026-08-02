@@ -6,6 +6,7 @@ import com.cobblemon.mod.common.api.abilities.AbilityTemplate;
 import com.cobblemon.mod.common.api.data.DataRegistry;
 import com.cobblemon.mod.common.api.reactive.SimpleObservable;
 import com.cobblemon.mod.common.battles.runner.graal.GraalShowdownService;
+import com.github.yajatkaul.mega_showdown.utils.Observables;
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
 import com.github.yajatkaul.mega_showdown.utils.datapack.NewAbility;
 import kotlin.Unit;
@@ -14,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.NotNull;
-import com.cobblemon.mod.relocations.graalvm.polyglot.Value;
+import org.graalvm.polyglot.Value;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -25,13 +26,13 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class Abilities implements DataRegistry {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "mega_showdown/showdown/ability");
+    private static final ResourceLocation ID = new ResourceLocation(MegaShowdown.MOD_ID, "mega_showdown/showdown/ability");
     private static final SimpleObservable<Abilities> OBSERVABLE = new SimpleObservable<>();
     public static final Abilities INSTANCE = new Abilities();
     private final Map<String, String> abilityScripts = new HashMap<>();
 
     private Abilities() {
-        OBSERVABLE.subscribe(Priority.NORMAL, this::registerAbilities);
+        OBSERVABLE.subscribe(Priority.NORMAL, Observables.handler(this::registerAbilities));
     }
 
     public void registerAbilities(Abilities ability) {
@@ -44,7 +45,7 @@ public class Abilities implements DataRegistry {
                     receiveAbilityDataFn.execute(abilityId, js);
                     AbilityTemplate newAbility = NewAbility.INSTANCE.getAbility(abilityId);
 
-                    com.cobblemon.mod.common.api.abilities.Abilities.register(newAbility);
+                    com.cobblemon.mod.common.api.abilities.Abilities.INSTANCE.register(newAbility);
                 }
             }
             return Unit.INSTANCE;

@@ -91,7 +91,7 @@ public class MaxMushroomBlock extends SweetBerryBushBlock implements Bonemealabl
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         return state.getValue(AGE) < 3;
     }
 
@@ -109,7 +109,7 @@ public class MaxMushroomBlock extends SweetBerryBushBlock implements Bonemealabl
     }
 
     @Override
-    public @NotNull ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    public @NotNull ItemStack getCloneItemStack(BlockGetter levelReader, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(MegaShowdownBlocks.MAX_MUSHROOM.get());
     }
 }

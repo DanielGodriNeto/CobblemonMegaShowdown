@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.advancement.AdvancementHelper;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
 import com.github.yajatkaul.mega_showdown.item.custom.PokemonSelectingBlockItem;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +37,7 @@ public class RotomUnitItem extends PokemonSelectingBlockItem {
         }
 
         Effect.getEffect("mega_showdown:rotom_" + form + "_effect").applyEffects(pokemon, List.of(String.format("appliance=%s", this.form)), Optional.empty(), null);
-        itemStack.consume(1, serverPlayer);
+        ItemUtils.consume(itemStack, 1, serverPlayer);
         AdvancementHelper.grantAdvancement(serverPlayer, "rotom/rotom_form_change");
         return InteractionResultHolder.success(itemStack);
     }

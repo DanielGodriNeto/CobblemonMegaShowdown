@@ -6,9 +6,7 @@
   "client": [
     "MoveSlotWidgetMixin",
     "PokemonClientDelegateMixin",
-    "battle.BattleMoveSelectionMixin",
     "battle.BattleOverlayMixin",
-    "battle.BattleTargetSelectionMixin",
     "client.ItemRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.ModeBakeryMixin",

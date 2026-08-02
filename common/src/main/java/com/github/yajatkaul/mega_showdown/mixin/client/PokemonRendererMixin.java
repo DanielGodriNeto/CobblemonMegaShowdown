@@ -2,12 +2,13 @@ package com.github.yajatkaul.mega_showdown.mixin.client;
 
 import com.cobblemon.mod.common.client.entity.PokemonClientDelegate;
 import com.cobblemon.mod.common.client.render.MatrixWrapper;
-import com.cobblemon.mod.common.client.render.models.blockbench.PosableModel;
-import com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockActiveAnimation;
+import com.cobblemon.mod.common.client.render.models.blockbench.PoseableEntityModel;
+import com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimation;
 import com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationRepository;
+import com.cobblemon.mod.common.client.render.models.blockbench.repository.GenericBedrockEntityModelRepository;
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext;
-import com.cobblemon.mod.common.client.render.models.blockbench.repository.VaryingModelRepository;
 import com.cobblemon.mod.common.client.render.pokemon.PokemonRenderer;
+import com.cobblemon.mod.common.entity.generic.GenericBedrockEntity;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.api.codec.sizer.LayerCodec;
@@ -47,7 +48,7 @@ public class PokemonRendererMixin {
     private final RenderContext mega_showdown$context = new RenderContext();
     //Tera crystal
     @Unique
-    private final ResourceLocation mega_showdown$teraCrystalPoserId = ResourceLocation.fromNamespaceAndPath("cobblemon", "terastal_transformation");
+    private final ResourceLocation mega_showdown$teraCrystalPoserId = new ResourceLocation("cobblemon", "terastal_transformation");
     @Unique
     private final Set<String> mega_showdown$teraCrystalAspects = new HashSet<>();
     @Unique
@@ -59,7 +60,6 @@ public class PokemonRendererMixin {
     @Inject(method = "<init>", at = @At(value = "RETURN"))
     public void init(EntityRendererProvider.Context context, CallbackInfo ci) {
         this.mega_showdown$context.put(RenderContext.Companion.getRENDER_STATE(), RenderContext.RenderState.WORLD);
-        this.mega_showdown$context.put(RenderContext.Companion.getDO_QUIRKS(), true);
     }
 
     @Inject(method = "render*", at = @At(value = "TAIL"))
@@ -119,9 +119,10 @@ public class PokemonRendererMixin {
             duck.mega_showdown$setLastCrystalTimeNs(System.nanoTime());
         }
 
-        float mega_showdown$teraCrystalDuration = new BedrockActiveAnimation(
-                BedrockAnimationRepository.INSTANCE.getAnimation("terastal_transformation", "animation.terastal_transformation.transform")
-        ).getDuration();
+        BedrockAnimation mega_showdown$teraCrystalAnim = BedrockAnimationRepository.INSTANCE.tryGetAnimation(
+                "terastal_transformation", "animation.terastal_transformation.transform");
+        if (mega_showdown$teraCrystalAnim == null) return; // 1.5.2: animation not registered; skip crystal FX (verify via /run)
+        float mega_showdown$teraCrystalDuration = (float) mega_showdown$teraCrystalAnim.getAnimationLength();
 
         TeraCrystalState mega_showdown$teraCrystalState = ((PokemonEntityDuck) entity).mega_showdown$getTeraCrystalState();
 
@@ -148,17 +149,14 @@ public class PokemonRendererMixin {
         mega_showdown$teraCrystalState.updateAge(age);
         mega_showdown$teraCrystalState.updatePartialTicks(pt);
 
-        mega_showdown$teraCrystalState.setCurrentAspects(mega_showdown$teraCrystalAspects);
-
         Map<String, MatrixWrapper> locatorStates = clientDelegate.getLocatorStates();
         MatrixWrapper rootLocator = locatorStates.get("root");
 
         if (rootLocator == null) return;
 
         // Get model and texture
-        PosableModel model = VaryingModelRepository.INSTANCE.getPoser(mega_showdown$teraCrystalPoserId, mega_showdown$teraCrystalState);
-        model.context = mega_showdown$context;
-        ResourceLocation texture = VaryingModelRepository.INSTANCE.getTexture(mega_showdown$teraCrystalPoserId, mega_showdown$teraCrystalState);
+        PoseableEntityModel<GenericBedrockEntity> model = GenericBedrockEntityModelRepository.INSTANCE.getPoser(mega_showdown$teraCrystalPoserId, mega_showdown$teraCrystalAspects);
+        ResourceLocation texture = GenericBedrockEntityModelRepository.INSTANCE.getTexture(mega_showdown$teraCrystalPoserId, mega_showdown$teraCrystalAspects, 0f);
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutout(texture));
 
         model.setBufferProvider(buffer);
@@ -168,13 +166,12 @@ public class PokemonRendererMixin {
         mega_showdown$context.put(RenderContext.Companion.getASPECTS(), mega_showdown$teraCrystalAspects);
         mega_showdown$context.put(RenderContext.Companion.getTEXTURE(), texture);
         mega_showdown$context.put(RenderContext.Companion.getSPECIES(), mega_showdown$teraCrystalPoserId);
-        mega_showdown$context.put(RenderContext.Companion.getPOSABLE_STATE(), mega_showdown$teraCrystalState);
 
         LayerCodec.Settings settings = LayerDataLoader.getSettings(pokemon, "msd:tera_crystal");
 
         poseStack.pushPose();
 
-        poseStack.mulPose(rootLocator.getMatrix());
+        poseStack.mulPoseMatrix(rootLocator.getMatrix());
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
         poseStack.mulPose(Axis.YP.rotationDegrees(180));
         poseStack.translate(0.08, 0.0, 0.0);
@@ -200,7 +197,7 @@ public class PokemonRendererMixin {
         }
 
         // Apply animations
-        model.applyAnimations(
+        model.setupAnimStateful(
                 null,
                 mega_showdown$teraCrystalState,
                 0F,
@@ -212,14 +209,14 @@ public class PokemonRendererMixin {
         );
 
         // Render
-        model.render(mega_showdown$context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1);
+        model.render(mega_showdown$context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
 
         model.withLayerContext(
                 buffer,
                 mega_showdown$teraCrystalState,
-                VaryingModelRepository.INSTANCE.getLayers(mega_showdown$teraCrystalPoserId, mega_showdown$teraCrystalState),
+                GenericBedrockEntityModelRepository.INSTANCE.getLayers(mega_showdown$teraCrystalPoserId, mega_showdown$teraCrystalAspects),
                 () -> {
-                    model.render(mega_showdown$context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1);
+                    model.render(mega_showdown$context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
                     return Unit.INSTANCE;
                 }
         );

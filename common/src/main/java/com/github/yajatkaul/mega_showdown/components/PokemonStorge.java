@@ -21,11 +21,11 @@ public record PokemonStorge(
         if (tag.isEmpty()) {
             return null;
         }
-        return new Pokemon().loadFromNBT(registryAccess, tag);
+        return new Pokemon().loadFromNBT(tag);
     }
 
     public PokemonStorge save(RegistryAccess registryAccess, Pokemon pokemon) {
-        CompoundTag storgeTag = pokemon.saveToNBT(registryAccess, new CompoundTag());
+        CompoundTag storgeTag = pokemon.saveToNBT(new CompoundTag());
         return new PokemonStorge(storgeTag);
     }
 }

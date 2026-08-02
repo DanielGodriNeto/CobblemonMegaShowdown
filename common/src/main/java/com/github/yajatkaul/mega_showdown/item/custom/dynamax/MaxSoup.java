@@ -46,7 +46,7 @@ public class MaxSoup extends MSDPokemonSelectingItem {
             );
 
             player.displayClientMessage(Component.translatable("message.mega_showdown.gmax_not_possible")
-                    .withColor(0xFFFFFF), true);
+                    .withStyle(style -> style.withColor(0xFFFFFF)), true);
         } else {
             pokemon.setGmaxFactor(true);
 
@@ -62,7 +62,7 @@ public class MaxSoup extends MSDPokemonSelectingItem {
             );
 
             player.displayClientMessage(Component.translatable("message.mega_showdown.gmax_possible")
-                    .withColor(0xFFFFFF), true);
+                    .withStyle(style -> style.withColor(0xFFFFFF)), true);
         }
         return InteractionResultHolder.success(itemStack);
     }

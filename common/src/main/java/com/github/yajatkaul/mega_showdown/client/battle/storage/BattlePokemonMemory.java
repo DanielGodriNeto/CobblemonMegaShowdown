@@ -9,8 +9,7 @@ import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.client.gui.PokemonGuiUtilsKt;
 import com.cobblemon.mod.common.client.gui.TypeIcon;
 import com.cobblemon.mod.common.client.render.RenderHelperKt;
-import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState;
-import com.cobblemon.mod.common.entity.PoseType;
+import com.cobblemon.mod.common.client.render.models.blockbench.pokemon.PokemonFloatingState;
 import com.cobblemon.mod.common.item.CobblemonItem;
 import com.cobblemon.mod.common.pokemon.RenderablePokemon;
 import com.cobblemon.mod.common.util.math.QuaternionUtilsKt;
@@ -25,17 +24,21 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.*;
 
 public class BattlePokemonMemory {
+    /** 1.20.1's {@link net.minecraft.util.CommonColors} has no LIGHTER_GRAY; this is 1.21's value. */
+    private static final int MSD_LIGHTER_GRAY = 0xFFA0A0A0;
+
     public static final int PANEL_WIDTH = 150;
     public static final int PANEL_HEIGHT = 104;
     private static final int FRAME_LENGTH = 28;
-    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/info_panel.png");
-    private static final ResourceLocation PANEL_FRAME_TEXTURE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/info_panel_frame.png");
+    private static final ResourceLocation PANEL_TEXTURE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/info_panel.png");
+    private static final ResourceLocation PANEL_FRAME_TEXTURE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/info_panel_frame.png");
     private static final Set<String> SKIP_MOVE_MEMORY = Set.of("metronome", "copycat");
 
     private final UUID uuid;
@@ -68,7 +71,7 @@ public class BattlePokemonMemory {
         if (state.moves().isPresent()) {
             state.moves().get()
                     .stream()
-                    .map(Moves::getByName)
+                    .map(Moves.INSTANCE::getByName)
                     .filter(Objects::nonNull)
                     .map(template -> template.create(template.getMaxPp(), 3))
                     .forEach(this::addMove);
@@ -78,7 +81,7 @@ public class BattlePokemonMemory {
         if (state.item().isPresent()) this.item = new Illusory<>(true, state.item().get());
         if (state.pokemonProperties().isPresent()) {
             PokemonProperties props = state.pokemonProperties().get().get();
-            if (props.hasSpecies()) this.renderablePokemon = props.asRenderablePokemon();
+            if (props.getSpecies() != null) this.renderablePokemon = props.asRenderablePokemon();
             if (props.getAbility() != null) this.ability = props.getAbility();
         }
         this.statChanges.clear();
@@ -157,7 +160,7 @@ public class BattlePokemonMemory {
             existing.get().getData().setCurrentPp(existing.get().getData().getCurrentPp() - 1);
             if (this.illusionBroken) existing.get().confirmed = true;
         } else {
-            MoveTemplate template = Moves.getByNameOrDummy(move);
+            MoveTemplate template = Moves.INSTANCE.getByNameOrDummy(move);
             Move realMove = template.create(template.getMaxPp(), 3);
             realMove.setCurrentPp(realMove.getCurrentPp() - 1);
             this.addMove(realMove);
@@ -187,7 +190,7 @@ public class BattlePokemonMemory {
 
     public void setHealthPercentage(double healthPercentage) {
         this.prevHealthPercentage = this.healthPercentage;
-        this.healthPercentage = Math.clamp(healthPercentage, 0, 1);
+        this.healthPercentage = Mth.clamp(healthPercentage, 0.0, 1.0);
     }
 
     public boolean isAlive() {
@@ -313,18 +316,9 @@ public class BattlePokemonMemory {
                         this.renderablePokemon,
                         context.pose(),
                         QuaternionUtilsKt.fromEulerXYZDegrees(new Quaternionf(), new Vector3f(13f, isLeft ? -35f : 35f, 0f)),
-                        PoseType.PROFILE,
-                        new FloatingState(),
+                        new PokemonFloatingState(),
                         tickDelta,
-                        16f,
-                        true,
-                        false,
-                        1f,
-                        1f,
-                        1f,
-                        1f,
-                        0f,
-                        0f
+                        16f
                 );
             }
             context.disableScissor();
@@ -375,7 +369,7 @@ public class BattlePokemonMemory {
                 0.5f,
                 1f,
                 Integer.MAX_VALUE,
-                CommonColors.LIGHTER_GRAY,
+                MSD_LIGHTER_GRAY,
                 true,
                 false,
                 null, null
@@ -414,7 +408,7 @@ public class BattlePokemonMemory {
                 0.5f,
                 1f,
                 Integer.MAX_VALUE,
-                CommonColors.LIGHTER_GRAY,
+                MSD_LIGHTER_GRAY,
                 true,
                 false,
                 null, null
@@ -458,7 +452,7 @@ public class BattlePokemonMemory {
                 0.5f,
                 1f,
                 Integer.MAX_VALUE,
-                CommonColors.LIGHTER_GRAY,
+                MSD_LIGHTER_GRAY,
                 true,
                 false,
                 null, null
@@ -524,7 +518,7 @@ public class BattlePokemonMemory {
                 0.5f,
                 1f,
                 Integer.MAX_VALUE,
-                CommonColors.LIGHTER_GRAY,
+                MSD_LIGHTER_GRAY,
                 true,
                 false,
                 null, null

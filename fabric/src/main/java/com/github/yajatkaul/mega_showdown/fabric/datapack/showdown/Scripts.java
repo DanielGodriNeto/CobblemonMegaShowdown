@@ -5,13 +5,14 @@ import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.data.DataRegistry;
 import com.cobblemon.mod.common.api.reactive.SimpleObservable;
 import com.cobblemon.mod.common.battles.runner.graal.GraalShowdownService;
+import com.github.yajatkaul.mega_showdown.utils.Observables;
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
 import kotlin.Unit;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
-import com.cobblemon.mod.relocations.graalvm.polyglot.Value;
+import org.graalvm.polyglot.Value;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
@@ -24,13 +25,13 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class Scripts implements DataRegistry {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "mega_showdown/showdown/scripts");
+    private static final ResourceLocation ID = new ResourceLocation(MegaShowdown.MOD_ID, "mega_showdown/showdown/scripts");
     private static final SimpleObservable<Scripts> OBSERVABLE = new SimpleObservable<>();
     private final Map<String, String> scripts = new HashMap<>();
     public static final Scripts INSTANCE = new Scripts();
 
     private Scripts() {
-        OBSERVABLE.subscribe(Priority.NORMAL, this::scriptsLoad);
+        OBSERVABLE.subscribe(Priority.NORMAL, Observables.handler(this::scriptsLoad));
     }
 
     public void scriptsLoad(Scripts scripts) {

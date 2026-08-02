@@ -5,6 +5,11 @@ import com.cobblemon.mod.common.client.battle.SingleActionRequest
 import com.cobblemon.mod.common.util.cobblemonResource
 import net.minecraft.client.gui.GuiGraphics
 
+// TODO(Phase 3): Currently unwired on the 1.20.1 / Cobblemon 1.5.2 backport. The move-selection
+// mixins that rendered/clicked this button (BattleMoveSelectionMixin, BattleTargetSelectionMixin)
+// were removed because 1.5.2 has no BattleTargetSelection subscreen, no ShiftActionResponse, and
+// no Cobblemon BattleShiftButton, and its BattleMoveSelection uses mouseClicked/renderButton rather
+// than mousePrimaryClicked/renderWidget. Rewire triple-battle shift once multi-battle GUI is restored.
 class BattleShiftButton(val x: Float, val y: Float, val request: SingleActionRequest) {
     companion object {
         const val WIDTH = 72

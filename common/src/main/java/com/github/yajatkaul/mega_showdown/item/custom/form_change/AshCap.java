@@ -5,6 +5,7 @@ import com.github.yajatkaul.mega_showdown.advancement.AdvancementHelper;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.item.custom.MSDPokemonSelectingItem;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,7 +40,7 @@ public class AshCap extends MSDPokemonSelectingItem {
         }
         Effect.getEffect("mega_showdown:heart_effect").applyEffects(pokemon, List.of("battle_bond=bond"), Optional.empty(), null);
         AdvancementHelper.grantAdvancement(serverPlayer, "bond/ash_cap_bond");
-        itemStack.consume(1, serverPlayer);
+        ItemUtils.consume(itemStack, 1, serverPlayer);
         return InteractionResultHolder.success(itemStack);
     }
 }

@@ -1,7 +1,6 @@
 package com.github.yajatkaul.mega_showdown.mixin.client.ui;
 
 import com.cobblemon.mod.common.client.gui.pc.PCGUI;
-import com.cobblemon.mod.common.client.gui.pokedex.PokedexGUIConstants;
 import com.cobblemon.mod.common.client.gui.summary.Summary;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
@@ -22,7 +21,7 @@ public class PCGUIMixin {
     )
     private void displayIcons(GuiGraphics context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         PCGUI pcgui = (PCGUI) (Object) this;
-        final float SCALE = PokedexGUIConstants.SCALE;
+        final float SCALE = 2.0f; // was PokedexGUIConstants.SCALE (pokedex absent in 1.5.2); verify icon sizing via /run
         int x = (pcgui.width - Summary.BASE_WIDTH) / 2;
         int y = (pcgui.height - Summary.BASE_HEIGHT) / 2;
         PoseStack matrices = context.pose();
@@ -34,7 +33,7 @@ public class PCGUIMixin {
         if (pokemon != null) {
             KotlinHelper.INSTANCE.gimmikInfo(
                     matrices,
-                    ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/summary/tera_types/" + pokemon.getTeraType().showdownId() + ".png"),
+                    new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/summary/tera_types/" + pokemon.getTeraType().showdownId() + ".png"),
                     (x + 48.5) / SCALE,
                     (y + 57) / SCALE,
                     32,
@@ -45,7 +44,7 @@ public class PCGUIMixin {
             if (pokemon.getGmaxFactor()) {
                 KotlinHelper.INSTANCE.gimmikInfo(
                         matrices,
-                        ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/summary/gmax.png"),
+                        new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/summary/gmax.png"),
                         (x - 3) / SCALE,
                         (y + 5) / SCALE,
                         24,

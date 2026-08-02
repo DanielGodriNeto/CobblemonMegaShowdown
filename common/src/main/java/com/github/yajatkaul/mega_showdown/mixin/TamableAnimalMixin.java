@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Team;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,7 +18,7 @@ public abstract class TamableAnimalMixin extends Animal {
     }
 
     @Inject(method = "getTeam", at = @At("HEAD"), cancellable = true)
-    private void getTeamInject(CallbackInfoReturnable<PlayerTeam> cir) {
+    private void getTeamInject(CallbackInfoReturnable<Team> cir) {
         TamableAnimal tamableAnimal = (TamableAnimal) (Object) this;
 
         if (tamableAnimal instanceof PokemonEntity) {

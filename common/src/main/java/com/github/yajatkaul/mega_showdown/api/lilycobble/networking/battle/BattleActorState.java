@@ -36,7 +36,7 @@ public record BattleActorState(UUID uuid, List<BattlePokemonState> team) {
     public static BattleActorState of(BattleActor actor, Function<BattlePokemon, BattlePokemonState> stateCreator) {
         List<BattlePokemonState> pokemon = actor.getPokemonList()
                 .stream()
-                .sorted(Comparator.comparing(pk -> pk.getEffectedPokemon().getDisplayName(false).getString()))
+                .sorted(Comparator.comparing(pk -> pk.getEffectedPokemon().getDisplayName().getString()))
                 .map(stateCreator)
                 .toList();
 

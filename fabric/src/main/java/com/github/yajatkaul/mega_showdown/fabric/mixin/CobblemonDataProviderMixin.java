@@ -15,12 +15,12 @@ public class CobblemonDataProviderMixin {
     private void register(CallbackInfo ci) {
         CobblemonDataProvider self = (CobblemonDataProvider) (Object) this;
 
-        self.register(CustomTypeStatusRegistry.INSTANCE, true);
-        self.register(Moves.INSTANCE, true);
-        self.register(Abilities.INSTANCE, true);
-        self.register(Conditions.INSTANCE, true);
-        self.register(HeldItems.INSTANCE, true);
-        self.register(TypeCharts.INSTANCE, true);
-        self.register(Scripts.INSTANCE, true);
+        self.register(CustomTypeStatusRegistry.INSTANCE);
+        self.register(Moves.INSTANCE);
+        self.register(Abilities.INSTANCE);
+        self.register(Conditions.INSTANCE);
+        self.register(HeldItems.INSTANCE);
+        self.register(TypeCharts.INSTANCE);
+        self.register(Scripts.INSTANCE);
     }
 }

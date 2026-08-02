@@ -6,8 +6,10 @@ import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.drop.ItemDropEntry;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.battles.BattleFaintedEvent;
+import com.cobblemon.mod.common.api.events.battles.BattleFledEvent;
 import com.cobblemon.mod.common.api.events.battles.BattleStartedPostEvent;
 import com.cobblemon.mod.common.api.events.battles.BattleStartedPreEvent;
+import com.cobblemon.mod.common.api.events.battles.BattleVictoryEvent;
 import com.cobblemon.mod.common.api.events.drops.LootDroppedEvent;
 import com.cobblemon.mod.common.api.events.pokeball.ThrownPokeballHitEvent;
 import com.cobblemon.mod.common.api.events.pokemon.HeldItemEvent;
@@ -19,8 +21,6 @@ import com.cobblemon.mod.common.battles.dispatch.UntilDispatch;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
-import com.cobblemon.mod.common.pokemon.properties.AspectPropertyType;
-import com.cobblemon.mod.common.pokemon.properties.UnaspectPropertyType;
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
 import com.github.yajatkaul.mega_showdown.advancement.AdvancementHelper;
 import com.github.yajatkaul.mega_showdown.api.codec.BattleFormChange;
@@ -40,14 +40,14 @@ import com.github.yajatkaul.mega_showdown.item.custom.form_change.FormChangeHeld
 import com.github.yajatkaul.mega_showdown.sound.MegaShowdownSounds;
 import com.github.yajatkaul.mega_showdown.tag.MegaShowdownTags;
 import com.github.yajatkaul.mega_showdown.utils.*;
-import kotlin.Unit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Locale;
@@ -57,14 +57,19 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class CobbleEvents {
     public static void register() {
-        CobblemonEvents.HELD_ITEM_PRE.subscribe(Priority.NORMAL, CobbleEvents::heldItemChange);
-        CobblemonEvents.BATTLE_STARTED_PRE.subscribe(Priority.NORMAL, CobbleEvents::hookBattlePre);
-        CobblemonEvents.BATTLE_STARTED_POST.subscribe(Priority.NORMAL, CobbleEvents::hookBattleStarted);
-        CobblemonEvents.BATTLE_FAINTED.subscribe(Priority.NORMAL, CobbleEvents::devolveFainted);
-        CobblemonEvents.POKEMON_SENT_POST.subscribe(Priority.NORMAL, CobbleEvents::pokemonSent);
-        CobblemonEvents.THROWN_POKEBALL_HIT.subscribe(Priority.NORMAL, CobbleEvents::pokeballHit);
-        CobblemonEvents.POKEMON_CAPTURED.subscribe(Priority.NORMAL, CobbleEvents::fixTera);
-        CobblemonEvents.LOOT_DROPPED.subscribe(Priority.NORMAL, CobbleEvents::dropShardPokemon);
+        CobblemonEvents.HELD_ITEM_PRE.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::heldItemChange));
+        CobblemonEvents.BATTLE_STARTED_PRE.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::hookBattlePre));
+        CobblemonEvents.BATTLE_STARTED_POST.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::hookBattleStarted));
+        CobblemonEvents.BATTLE_FAINTED.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::devolveFainted));
+        CobblemonEvents.POKEMON_SENT_POST.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::pokemonSent));
+        CobblemonEvents.THROWN_POKEBALL_HIT.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::pokeballHit));
+        CobblemonEvents.POKEMON_CAPTURED.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::fixTera));
+        CobblemonEvents.LOOT_DROPPED.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::dropShardPokemon));
+
+        // 1.5.2 backport: PokemonBattle has no onEndHandlers, so the per-battle end hook that used
+        // to be registered in hookBattleStarted is a pair of global subscriptions instead.
+        CobblemonEvents.BATTLE_VICTORY.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::battleEnded));
+        CobblemonEvents.BATTLE_FLED.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::battleFled));
 
         // TODO(Phase 3 — gimmick re-fit): Cobblemon 1.5.2 has no MEGA_EVOLUTION,
         // TERASTALLIZATION, ZPOWER_USED, or FORME_CHANGE observables (the
@@ -90,9 +95,6 @@ public class CobbleEvents {
             Pokemon pokemon = pokemonEntity.getPokemon();
             Item correspondingTeraShard = TeraHelper.getTeraShardForType(pokemon.getPrimaryType());
 
-            ItemDropEntry teraShardDropEntry = new ItemDropEntry();
-            teraShardDropEntry.setItem(BuiltInRegistries.ITEM.getKey(correspondingTeraShard));
-
             Random random = new Random();
 
             boolean otherSuccess = MegaShowdownConfig.teraShardDropRate > 0 && random.nextDouble() < (MegaShowdownConfig.teraShardDropRate / 100.0);
@@ -101,18 +103,32 @@ public class CobbleEvents {
             if (otherSuccess) {
                 ItemStack stack = new ItemStack(correspondingTeraShard);
 
+                Level level = (Level) pokemonEntity.level();
+
                 ItemEntity itemEntity = new ItemEntity(
-                        pokemonEntity.level(),
+                        level,
                         pokemonEntity.getX(), pokemonEntity.getY(), pokemonEntity.getZ(),
                         stack
                 );
 
-                pokemonEntity.level().addFreshEntity(itemEntity);
+                level.addFreshEntity(itemEntity);
             } else if (stellarSuccess) {
-                teraShardDropEntry.setItem(BuiltInRegistries.ITEM.getKey(MegaShowdownItems.STELLAR_TERA_SHARD.get()));
-                event.getDrops().add(teraShardDropEntry);
+                event.getDrops().add(itemDrop(BuiltInRegistries.ITEM.getKey(MegaShowdownItems.STELLAR_TERA_SHARD.get())));
             }
         }
+    }
+
+    /**
+     * 1.5.2's {@link ItemDropEntry} exposes {@code item} as an open val with no setter, so the
+     * only way to point one at a specific item is to override the getter.
+     */
+    private static ItemDropEntry itemDrop(ResourceLocation itemId) {
+        return new ItemDropEntry() {
+            @Override
+            public ResourceLocation getItem() {
+                return itemId;
+            }
+        };
     }
 
     private static void fixTera(PokemonCapturedEvent event) {
@@ -163,7 +179,7 @@ public class CobbleEvents {
 
         if (pokemon.getPersistentData().getBoolean("is_tera")) {
             pokemon.getAspects().stream().filter(a -> a.startsWith("msd:tera_")).forEach(name -> {
-                UnaspectPropertyType.INSTANCE.fromString(name).apply(pokemon);
+                AspectUtils.removeForcedAspect(pokemon, name);
             });
             if (pokemon.getEntity() != null) {
                 if (MegaShowdownConfig.legacyTeraEffect) {
@@ -177,7 +193,7 @@ public class CobbleEvents {
             if (pokemon.getAspects().contains("gmax")) {
                 Effect.getEffect("mega_showdown:dynamax").revertEffectsBattle(pokemon, List.of("dynamax_form=none"), Optional.empty(), null, event.getKilled());
             } else {
-                UnaspectPropertyType.INSTANCE.fromString("msd:dmax").apply(pokemon);
+                AspectUtils.removeForcedAspect(pokemon, "msd:dmax");
                 Effect.getEffect("mega_showdown:dynamax").revertEffectsBattle(pokemon, List.of(), Optional.empty(), null, event.getKilled());
             }
             MaxGimmick.startGradualScalingDown(pokemon);
@@ -197,7 +213,7 @@ public class CobbleEvents {
         if (battlePokemon.getEntity().getPokemon().getAspects().contains("gmax")) {
             Effect.getEffect("mega_showdown:dynamax").revertEffectsBattle(pokemon, List.of("dynamax_form=none"), Optional.empty(), null, battlePokemon);
         } else {
-            UnaspectPropertyType.INSTANCE.fromString("msd:dmax").apply(pokemon);
+            AspectUtils.removeForcedAspect(pokemon, "msd:dmax");
             Effect.getEffect("mega_showdown:dynamax").revertEffectsBattle(pokemon, List.of(), Optional.empty(), null, battlePokemon);
         }
     }
@@ -219,7 +235,7 @@ public class CobbleEvents {
 
             battle.dispatchToFront(() -> new UntilDispatch(() -> true));
         } else {
-            AspectPropertyType.INSTANCE.fromString("msd:dmax").apply(pokemon);
+            AspectUtils.addForcedAspect(pokemon, "msd:dmax");
             Effect.getEffect("mega_showdown:dynamax").applyEffectsBattle(pokemon, List.of(), Optional.empty(), null, battlePokemon);
         }
 
@@ -231,7 +247,7 @@ public class CobbleEvents {
             MaxGimmick.startGradualScaling(pokemon, MegaShowdownConfig.dynamaxScaleFactor);
 
             BlockPos entityPos = pokemon.getEntity().getOnPos();
-            pokemonEntity.level().playSound(
+            ((Level) pokemonEntity.level()).playSound(
                     null, entityPos.getX(), entityPos.getY(), entityPos.getZ(),
                     MegaShowdownSounds.DYNAMAX.get(),
                     SoundSource.PLAYERS, 0.2f, 0.8f
@@ -261,10 +277,14 @@ public class CobbleEvents {
         if (MegaShowdownConfig.debugMode) {
             event.getBattle().setMute(false);
         }
-        event.getBattle().getOnEndHandlers().add((battle -> {
-            battle.getPlayers().forEach(AspectUtils::revertPokemonsIfRequiredBattleEnd);
-            return Unit.INSTANCE;
-        }));
+    }
+
+    private static void battleEnded(BattleVictoryEvent event) {
+        event.getBattle().getPlayers().forEach(AspectUtils::revertPokemonsIfRequiredBattleEnd);
+    }
+
+    private static void battleFled(BattleFledEvent event) {
+        event.getBattle().getPlayers().forEach(AspectUtils::revertPokemonsIfRequiredBattleEnd);
     }
 
     private static void heldItemChange(HeldItemEvent.Pre event) {

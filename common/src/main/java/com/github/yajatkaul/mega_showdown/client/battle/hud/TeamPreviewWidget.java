@@ -16,10 +16,10 @@ import java.util.UUID;
 public class TeamPreviewWidget extends AbstractWidget {
     public static final int BORDER_HEIGHT = 10;
     public static final int WIDTH = PokeballPreviewWidget.WIDTH;
-    private static final ResourceLocation TOP_LEFT_BORDER = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/top_left.png");
-    private static final ResourceLocation BOTTOM_LEFT_BORDER = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/bottom_left.png");
-    private static final ResourceLocation TOP_RIGHT_BORDER = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/top_right.png");
-    private static final ResourceLocation BOTTOM_RIGHT_BORDER = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/bottom_right.png");
+    private static final ResourceLocation TOP_LEFT_BORDER = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/top_left.png");
+    private static final ResourceLocation BOTTOM_LEFT_BORDER = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/bottom_left.png");
+    private static final ResourceLocation TOP_RIGHT_BORDER = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/top_right.png");
+    private static final ResourceLocation BOTTOM_RIGHT_BORDER = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/bottom_right.png");
 
     private final List<PokeballPreviewWidget> party = new ArrayList<>();
     private final boolean isLeft;

@@ -38,21 +38,21 @@ public abstract class ItemRendererMixin {
             PerspectivesCodec perspectives = itemRenderingCodec.perspectivesCodec();
 
             if (renderMode == ItemDisplayContext.GUI) {
-                return getItemModelShaper().getModelManager().getModel(ModelResourceLocation.inventory(perspectives.guiLoc().get()));
+                return getItemModelShaper().getModelManager().getModel(new ModelResourceLocation(perspectives.guiLoc().get(), "inventory"));
             } else if (renderMode == ItemDisplayContext.HEAD) {
-                return getItemModelShaper().getModelManager().getModel(ModelResourceLocation.inventory(perspectives.headLoc().get()));
+                return getItemModelShaper().getModelManager().getModel(new ModelResourceLocation(perspectives.headLoc().get(), "inventory"));
             } else if (renderMode == ItemDisplayContext.GROUND) {
-                return getItemModelShaper().getModelManager().getModel(ModelResourceLocation.inventory(perspectives.groundLoc().get()));
+                return getItemModelShaper().getModelManager().getModel(new ModelResourceLocation(perspectives.groundLoc().get(), "inventory"));
             } else if (renderMode == ItemDisplayContext.FIXED) {
-                return getItemModelShaper().getModelManager().getModel(ModelResourceLocation.inventory(perspectives.fixedLoc().get()));
+                return getItemModelShaper().getModelManager().getModel(new ModelResourceLocation(perspectives.fixedLoc().get(), "inventory"));
             } else if (renderMode == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
-                return getItemModelShaper().getModelManager().getModel(ModelResourceLocation.inventory(perspectives.hand().get()));
+                return getItemModelShaper().getModelManager().getModel(new ModelResourceLocation(perspectives.hand().get(), "inventory"));
             } else if (renderMode == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
-                return getItemModelShaper().getModelManager().getModel(ModelResourceLocation.inventory(perspectives.hand().get()));
+                return getItemModelShaper().getModelManager().getModel(new ModelResourceLocation(perspectives.hand().get(), "inventory"));
             } else if (renderMode == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
-                return getItemModelShaper().getModelManager().getModel(ModelResourceLocation.inventory(perspectives.hand3rd().get()));
+                return getItemModelShaper().getModelManager().getModel(new ModelResourceLocation(perspectives.hand3rd().get(), "inventory"));
             } else if (renderMode == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) {
-                return getItemModelShaper().getModelManager().getModel(ModelResourceLocation.inventory(perspectives.hand3rd().get()));
+                return getItemModelShaper().getModelManager().getModel(new ModelResourceLocation(perspectives.hand3rd().get(), "inventory"));
             }
         }
         return bakedModel;
@@ -67,7 +67,7 @@ public abstract class ItemRendererMixin {
         ItemRenderingCodec itemRenderingCodec = ItemRenderingLoader.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
 
         if (itemRenderingCodec != null) {
-            return this.itemModelShaper.getModelManager().getModel(ModelResourceLocation.inventory(itemRenderingCodec.itemId_3d()));
+            return this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation(itemRenderingCodec.itemId_3d(), "inventory"));
         }
         return bakedModel;
     }

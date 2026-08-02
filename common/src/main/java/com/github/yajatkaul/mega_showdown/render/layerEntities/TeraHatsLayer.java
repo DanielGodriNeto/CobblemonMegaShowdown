@@ -2,9 +2,10 @@ package com.github.yajatkaul.mega_showdown.render.layerEntities;
 
 import com.cobblemon.mod.common.client.entity.PokemonClientDelegate;
 import com.cobblemon.mod.common.client.render.MatrixWrapper;
-import com.cobblemon.mod.common.client.render.models.blockbench.PosableModel;
+import com.cobblemon.mod.common.client.render.models.blockbench.PoseableEntityModel;
+import com.cobblemon.mod.common.client.render.models.blockbench.repository.GenericBedrockEntityModelRepository;
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext;
-import com.cobblemon.mod.common.client.render.models.blockbench.repository.VaryingModelRepository;
+import com.cobblemon.mod.common.entity.generic.GenericBedrockEntity;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.api.codec.sizer.LayerCodec;
@@ -25,7 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class TeraHatsLayer extends LayerEntity {
-    private final ResourceLocation poserId = ResourceLocation.fromNamespaceAndPath("cobblemon", "tera_hat");
+    private final ResourceLocation poserId = new ResourceLocation("cobblemon", "tera_hat");
 
     public TeraHatsLayer() {
         super(new TeraHatState());
@@ -36,31 +37,29 @@ public class TeraHatsLayer extends LayerEntity {
         if (pokemon.getSpecies().getName().equals("Terapagos")) return;
 
         super.render(context, clientDelegate, entity, pokemon, entityYaw, poseStack, buffer, packedLight);
-        state.setCurrentAspects(Set.of(aspect));
+        Set<String> aspects = Set.of(aspect);
 
         Map<String, MatrixWrapper> locatorStates = clientDelegate.getLocatorStates();
         MatrixWrapper headLocator = locatorStates.get("head");
         if (headLocator == null) return;
 
         // Get model and texture
-        PosableModel model = VaryingModelRepository.INSTANCE.getPoser(poserId, state);
-        ResourceLocation texture = VaryingModelRepository.INSTANCE.getTexture(poserId, state);
+        PoseableEntityModel<GenericBedrockEntity> model = GenericBedrockEntityModelRepository.INSTANCE.getPoser(poserId, aspects);
+        ResourceLocation texture = GenericBedrockEntityModelRepository.INSTANCE.getTexture(poserId, aspects, 0f);
 
-        model.context = context;
         model.setBufferProvider(buffer);
         state.setCurrentModel(model);
 
         // Setup context
-        context.put(RenderContext.Companion.getASPECTS(), Set.of(aspect));
+        context.put(RenderContext.Companion.getASPECTS(), aspects);
         context.put(RenderContext.Companion.getTEXTURE(), texture);
         context.put(RenderContext.Companion.getSPECIES(), poserId);
-        context.put(RenderContext.Companion.getPOSABLE_STATE(), state);
 
         LayerCodec.Settings settings = LayerDataLoader.getSettings(pokemon, aspect);
 
         poseStack.pushPose();
 
-        poseStack.mulPose(headLocator.getMatrix());
+        poseStack.mulPoseMatrix(headLocator.getMatrix());
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
         poseStack.mulPose(Axis.YP.rotationDegrees(180));
 
@@ -81,7 +80,7 @@ public class TeraHatsLayer extends LayerEntity {
         }
 
         // Apply animations
-        model.applyAnimations(
+        model.setupAnimStateful(
                 null,
                 state,
                 0F,
@@ -99,14 +98,14 @@ public class TeraHatsLayer extends LayerEntity {
             vertexConsumer = buffer.getBuffer(MSDRenderTypes.pokemonShader(texture, aspect));
         }
 
-        model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1);
+        model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
 
         model.withLayerContext(
                 buffer,
                 state,
-                VaryingModelRepository.INSTANCE.getLayers(poserId, state),
+                GenericBedrockEntityModelRepository.INSTANCE.getLayers(poserId, aspects),
                 () -> {
-                    model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1);
+                    model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
                     return Unit.INSTANCE;
                 }
         );

@@ -3,6 +3,7 @@ package com.github.yajatkaul.mega_showdown.item.custom.form_change;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
 import com.github.yajatkaul.mega_showdown.item.custom.MSDPokemonSelectingItem;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.ItemStack;
@@ -50,13 +51,13 @@ public class FormChangeInteractItemMSD extends MSDPokemonSelectingItem {
             return InteractionResultHolder.pass(itemStack);
         } else if (pokemon.getAspects().contains(form_aspect_name)) {
             Effect.getEffect(effectId).revertEffects(pokemon, List.of(form_aspect_revert), Optional.empty(), null);
-            itemStack.consume(consume, serverPlayer);
+            ItemUtils.consume(itemStack, consume, serverPlayer);
 
             return InteractionResultHolder.success(itemStack);
         }
 
         Effect.getEffect(effectId).applyEffects(pokemon, List.of(form_aspect_apply), Optional.empty(), null);
-        itemStack.consume(consume, serverPlayer);
+        ItemUtils.consume(itemStack, consume, serverPlayer);
 
         return InteractionResultHolder.success(itemStack);
     }

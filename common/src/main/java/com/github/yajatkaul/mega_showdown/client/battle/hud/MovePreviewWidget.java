@@ -1,5 +1,6 @@
 package com.github.yajatkaul.mega_showdown.client.battle.hud;
 
+import org.jetbrains.annotations.Nullable;
 import com.cobblemon.mod.common.api.moves.MoveTemplate;
 import com.cobblemon.mod.common.api.types.ElementalType;
 import com.cobblemon.mod.common.pokemon.Pokemon;
@@ -18,7 +19,7 @@ import net.minecraft.util.CommonColors;
 public class MovePreviewWidget extends AbstractWidget {
     public static final int WIDTH = 193;
     public static final int HEIGHT = 68;
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/move_preview.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/move_preview.png");
     private static final Font TEXT_RENDERER = Minecraft.getInstance().font;
     private final MoveTemplate move;
     private boolean isSTAB = false;
@@ -85,8 +86,16 @@ public class MovePreviewWidget extends AbstractWidget {
     }
 
     public void setSTAB(Pokemon pokemon, ElementalType type) {
-        if (pokemon.getPrimaryType().equals(type)) this.isSTAB = true;
-        else this.isSTAB = pokemon.getSecondaryType() != null && pokemon.getSecondaryType().equals(type);
+        setSTAB(pokemon.getPrimaryType(), pokemon.getSecondaryType(), type);
+    }
+
+    /**
+     * 1.5.2's battle GUI only exposes the client-side {@link com.cobblemon.mod.common.pokemon.Species} of the
+     * active Pokémon, not a full {@link Pokemon}, so callers there pass the species' types directly.
+     */
+    public void setSTAB(ElementalType primaryType, @Nullable ElementalType secondaryType, ElementalType type) {
+        if (primaryType.equals(type)) this.isSTAB = true;
+        else this.isSTAB = secondaryType != null && secondaryType.equals(type);
     }
 
     private Component stabPower() {

@@ -51,12 +51,12 @@ public record SnowStormParticle(
     }
 
     public void applyBattle(PokemonEntity context, List<String> aspects, Optional<String> properties, PokemonEntity other, BattlePokemon battlePokemon, float battle_pause, boolean loop) {
-        battlePokemon.actor.getBattle().dispatchWaitingToFront(battle_pause, () -> Unit.INSTANCE);
+        battlePokemon.actor.getBattle().dispatchWaiting(battle_pause, () -> Unit.INSTANCE);
         processTransformation(context, aspects, properties, other, battlePokemon, true);
     }
 
     public void revertBattle(PokemonEntity context, List<String> aspects, Optional<String> properties, PokemonEntity other, BattlePokemon battlePokemon, float battle_pause) {
-        battlePokemon.actor.getBattle().dispatchWaitingToFront(battle_pause, () -> Unit.INSTANCE);
+        battlePokemon.actor.getBattle().dispatchWaiting(battle_pause, () -> Unit.INSTANCE);
         processTransformation(context, aspects, properties, other, battlePokemon, false);
     }
 

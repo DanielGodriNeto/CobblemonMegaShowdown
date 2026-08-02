@@ -2,6 +2,7 @@ package com.github.yajatkaul.mega_showdown.api.codec;
 
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.github.yajatkaul.mega_showdown.utils.ItemUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -58,9 +59,9 @@ public record FormChangeToggleInteractItem(
             }
 
             if (currentIndex + 1 > form_apply_order.size() - 1) {
-                ResourceLocation effect = effects.getFirst();
-                if (aspect_conditions.getFirst().validate_apply(pokemon)) {
-                    Effect.getEffect(effect).applyEffects(pokemon, aspect_conditions.getFirst().aspectApply().aspects(), aspect_conditions.getFirst().aspectApply().pokemonProperties(), null);
+                ResourceLocation effect = effects.get(0);
+                if (aspect_conditions.get(0).validate_apply(pokemon)) {
+                    Effect.getEffect(effect).applyEffects(pokemon, aspect_conditions.get(0).aspectApply().aspects(), aspect_conditions.get(0).aspectApply().pokemonProperties(), null);
                 }
             } else {
                 int nextIndex = currentIndex + 1;
@@ -69,7 +70,7 @@ public record FormChangeToggleInteractItem(
                     Effect.getEffect(effect).applyEffects(pokemon, aspect_conditions.get(nextIndex).aspectApply().aspects(), aspect_conditions.get(nextIndex).aspectApply().pokemonProperties(), null);
                 }
             }
-            stack.consume(consume, livingEntity);
+            ItemUtils.consume(stack, consume, livingEntity);
 
             return InteractionResult.SUCCESS;
         }

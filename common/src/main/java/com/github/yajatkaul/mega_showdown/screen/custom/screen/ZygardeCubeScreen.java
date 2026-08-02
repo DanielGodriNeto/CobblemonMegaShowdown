@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class ZygardeCubeScreen extends AbstractContainerScreen<ZygardeCubesScreenHandler> {
     private static final ResourceLocation GUI_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/zygarde_cube_gui.png");
+            new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/zygarde_cube_gui.png");
 
     public ZygardeCubeScreen(ZygardeCubesScreenHandler menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);

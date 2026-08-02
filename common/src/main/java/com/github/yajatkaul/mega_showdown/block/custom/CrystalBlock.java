@@ -15,12 +15,12 @@ public class CrystalBlock extends AmethystClusterBlock {
     private final boolean dropExp;
 
     public CrystalBlock(float f, float g, Properties arg, boolean dropExp) {
-        super(f, g, arg);
+        super((int) f, (int) g, arg);
         this.dropExp = dropExp;
     }
 
     @Override
-    protected void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {
+    public void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {
         super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl);
         if (bl && dropExp) {
             this.tryDropExperience(serverLevel, blockPos, itemStack, UniformInt.of(6, 9));
@@ -28,12 +28,12 @@ public class CrystalBlock extends AmethystClusterBlock {
     }
 
     @Override
-    protected boolean canSurvive(BlockState arg, LevelReader arg2, BlockPos arg3) {
+    public boolean canSurvive(BlockState arg, LevelReader arg2, BlockPos arg3) {
         return true;
     }
 
     @Override
-    protected @NotNull BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+    public @NotNull BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         return blockState;
     }
 }

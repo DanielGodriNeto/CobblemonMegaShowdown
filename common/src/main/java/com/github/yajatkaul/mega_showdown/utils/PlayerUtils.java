@@ -1,6 +1,7 @@
 package com.github.yajatkaul.mega_showdown.utils;
 
 import com.cobblemon.mod.common.Cobblemon;
+import com.cobblemon.mod.common.api.storage.NoPokemonStoreException;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.api.storage.pc.PCStore;
 import com.cobblemon.mod.common.pokemon.Pokemon;
@@ -21,6 +22,19 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 public class PlayerUtils {
+    /**
+     * 1.5.2's only PC accessor is {@code getPC(UUID)}, which declares a checked
+     * {@code NoPokemonStoreException} (13.x's {@code getPC(ServerPlayer)} did not). An online player always
+     * has a PC store, so a failure here is a broken invariant rather than something callers can handle.
+     */
+    public static PCStore getPCStore(ServerPlayer player) {
+        try {
+            return Cobblemon.INSTANCE.getStorage().getPC(player.getUUID());
+        } catch (NoPokemonStoreException e) {
+            throw new IllegalStateException("No PC store for player " + player.getGameProfile().getName(), e);
+        }
+    }
+
     public static EntityHitResult getEntityLookingAt(Player player, float distance) {
         Vec3 eyePos = player.getEyePosition();
         Vec3 lookVec = player.getViewVector(1.0F);
@@ -100,7 +114,7 @@ public class PlayerUtils {
 
     public static Pokemon getPCPokemonFromUUID(ServerPlayer player, UUID uuid) {
         if (player == null) return null;
-        PCStore playerPartyStore = Cobblemon.INSTANCE.getStorage().getPC(player);
+        PCStore playerPartyStore = PlayerUtils.getPCStore(player);
         for (Pokemon partyPokemon : playerPartyStore) {
             if (partyPokemon.getUuid().equals(uuid)) {
                 return partyPokemon;

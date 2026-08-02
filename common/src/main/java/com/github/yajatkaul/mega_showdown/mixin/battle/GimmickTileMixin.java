@@ -35,8 +35,8 @@ public class GimmickTileMixin {
         this.mega_showdown$move = tile.getMove();
 
         if (gimmick == ShowdownMoveset.Gimmick.TERASTALLIZATION || gimmick == ShowdownMoveset.Gimmick.MEGA_EVOLUTION) {
-            tile.setMoveTemplate(Moves.getByNameOrDummy(move.id));
-            tile.setRgb(SimpleMathExtensionsKt.toRGB(tile.getMoveTemplate().getEffectiveElementalType(tile.getPokemon()).getHue()));
+            tile.setMoveTemplate(Moves.INSTANCE.getByNameOrDummy(move.id));
+            tile.setRgb(SimpleMathExtensionsKt.toRGB(tile.getMoveTemplate().getElementalType().getHue()));
         }
     }
 

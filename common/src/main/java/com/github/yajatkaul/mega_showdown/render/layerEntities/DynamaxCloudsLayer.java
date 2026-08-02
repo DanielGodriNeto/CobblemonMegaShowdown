@@ -2,9 +2,10 @@ package com.github.yajatkaul.mega_showdown.render.layerEntities;
 
 import com.cobblemon.mod.common.client.entity.PokemonClientDelegate;
 import com.cobblemon.mod.common.client.render.MatrixWrapper;
-import com.cobblemon.mod.common.client.render.models.blockbench.PosableModel;
+import com.cobblemon.mod.common.client.render.models.blockbench.PoseableEntityModel;
+import com.cobblemon.mod.common.client.render.models.blockbench.repository.GenericBedrockEntityModelRepository;
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext;
-import com.cobblemon.mod.common.client.render.models.blockbench.repository.VaryingModelRepository;
+import com.cobblemon.mod.common.entity.generic.GenericBedrockEntity;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.github.yajatkaul.mega_showdown.api.codec.sizer.LayerCodec;
@@ -24,7 +25,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class DynamaxCloudsLayer extends LayerEntity {
-    private final ResourceLocation poserId = ResourceLocation.fromNamespaceAndPath("cobblemon", "dmax_clouds");
+    private final ResourceLocation poserId = new ResourceLocation("cobblemon", "dmax_clouds");
     private final Set<String> aspects = new HashSet<>();
 
     public DynamaxCloudsLayer() {
@@ -41,8 +42,6 @@ public class DynamaxCloudsLayer extends LayerEntity {
             aspects.remove("blue");
         }
 
-        state.setCurrentAspects(aspects);
-
         Map<String, MatrixWrapper> locatorStates = clientDelegate.getLocatorStates();
 
         MatrixWrapper headLocator;
@@ -55,9 +54,8 @@ public class DynamaxCloudsLayer extends LayerEntity {
         if (headLocator == null) return;
 
         // Get model and texture
-        PosableModel model = VaryingModelRepository.INSTANCE.getPoser(poserId, state);
-        model.context = context;
-        ResourceLocation texture = VaryingModelRepository.INSTANCE.getTexture(poserId, state);
+        PoseableEntityModel<GenericBedrockEntity> model = GenericBedrockEntityModelRepository.INSTANCE.getPoser(poserId, aspects);
+        ResourceLocation texture = GenericBedrockEntityModelRepository.INSTANCE.getTexture(poserId, aspects, 0f);
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutout(texture));
 
         model.setBufferProvider(buffer);
@@ -67,13 +65,12 @@ public class DynamaxCloudsLayer extends LayerEntity {
         context.put(RenderContext.Companion.getASPECTS(), aspects);
         context.put(RenderContext.Companion.getTEXTURE(), texture);
         context.put(RenderContext.Companion.getSPECIES(), poserId);
-        context.put(RenderContext.Companion.getPOSABLE_STATE(), state);
 
         LayerCodec.Settings settings = LayerDataLoader.getSettings(pokemon, "msd:dmax");
 
         poseStack.pushPose();
 
-        poseStack.mulPose(headLocator.getMatrix());
+        poseStack.mulPoseMatrix(headLocator.getMatrix());
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
         poseStack.mulPose(Axis.YP.rotationDegrees(180));
 
@@ -96,7 +93,7 @@ public class DynamaxCloudsLayer extends LayerEntity {
         }
 
         // Apply animations
-        model.applyAnimations(
+        model.setupAnimStateful(
                 null,
                 state,
                 0F,
@@ -106,14 +103,14 @@ public class DynamaxCloudsLayer extends LayerEntity {
                 0F
         );
         // Render
-        model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1);
+        model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
 
         model.withLayerContext(
                 buffer,
                 state,
-                VaryingModelRepository.INSTANCE.getLayers(poserId, state),
+                GenericBedrockEntityModelRepository.INSTANCE.getLayers(poserId, aspects),
                 () -> {
-                    model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1);
+                    model.render(context, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
                     return Unit.INSTANCE;
                 }
         );

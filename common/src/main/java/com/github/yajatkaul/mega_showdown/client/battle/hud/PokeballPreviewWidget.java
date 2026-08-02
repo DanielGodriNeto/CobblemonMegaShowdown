@@ -17,28 +17,28 @@ public class PokeballPreviewWidget extends AbstractWidget {
     public static final int HP_WIDTH = 1;
     public static final int HP_HEIGHT = 13;
 
-    private static final ResourceLocation ALIVE_LEFT = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/alive_left.png");
-    private static final ResourceLocation ALIVE_LEFT_HOVERED = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/alive_left_hovered.png");
-    private static final ResourceLocation ALIVE_LEFT_ACTIVE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/alive_left_active.png");
-    private static final ResourceLocation ALIVE_RIGHT = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/alive_right.png");
-    private static final ResourceLocation ALIVE_RIGHT_HOVERED = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/alive_right_hovered.png");
-    private static final ResourceLocation ALIVE_RIGHT_ACTIVE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/alive_right_active.png");
-    private static final ResourceLocation ALIVE_HP = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/alive_health_bar.png");
+    private static final ResourceLocation ALIVE_LEFT = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/alive_left.png");
+    private static final ResourceLocation ALIVE_LEFT_HOVERED = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/alive_left_hovered.png");
+    private static final ResourceLocation ALIVE_LEFT_ACTIVE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/alive_left_active.png");
+    private static final ResourceLocation ALIVE_RIGHT = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/alive_right.png");
+    private static final ResourceLocation ALIVE_RIGHT_HOVERED = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/alive_right_hovered.png");
+    private static final ResourceLocation ALIVE_RIGHT_ACTIVE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/alive_right_active.png");
+    private static final ResourceLocation ALIVE_HP = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/alive_health_bar.png");
 
-    private static final ResourceLocation STATUS_LEFT = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/status_left.png");
-    private static final ResourceLocation STATUS_LEFT_HOVERED = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/status_left_hovered.png");
-    private static final ResourceLocation STATUS_LEFT_ACTIVE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/status_left_active.png");
-    private static final ResourceLocation STATUS_RIGHT = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/status_right.png");
-    private static final ResourceLocation STATUS_RIGHT_HOVERED = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/status_right_hovered.png");
-    private static final ResourceLocation STATUS_RIGHT_ACTIVE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/status_right_active.png");
-    private static final ResourceLocation STATUS_HP = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/status_health_bar.png");
+    private static final ResourceLocation STATUS_LEFT = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/status_left.png");
+    private static final ResourceLocation STATUS_LEFT_HOVERED = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/status_left_hovered.png");
+    private static final ResourceLocation STATUS_LEFT_ACTIVE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/status_left_active.png");
+    private static final ResourceLocation STATUS_RIGHT = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/status_right.png");
+    private static final ResourceLocation STATUS_RIGHT_HOVERED = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/status_right_hovered.png");
+    private static final ResourceLocation STATUS_RIGHT_ACTIVE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/status_right_active.png");
+    private static final ResourceLocation STATUS_HP = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/status_health_bar.png");
 
-    private static final ResourceLocation FAINTED_LEFT = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_left.png");
-    private static final ResourceLocation FAINTED_LEFT_HOVERED = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_left_hovered.png");
-    private static final ResourceLocation FAINTED_LEFT_ACTIVE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_left_active.png");
-    private static final ResourceLocation FAINTED_RIGHT = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_right.png");
-    private static final ResourceLocation FAINTED_RIGHT_HOVERED = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_right_hovered.png");
-    private static final ResourceLocation FAINTED_RIGHT_ACTIVE = ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_right_active.png");
+    private static final ResourceLocation FAINTED_LEFT = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_left.png");
+    private static final ResourceLocation FAINTED_LEFT_HOVERED = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_left_hovered.png");
+    private static final ResourceLocation FAINTED_LEFT_ACTIVE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_left_active.png");
+    private static final ResourceLocation FAINTED_RIGHT = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_right.png");
+    private static final ResourceLocation FAINTED_RIGHT_HOVERED = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_right_hovered.png");
+    private static final ResourceLocation FAINTED_RIGHT_ACTIVE = new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/battle/fainted_right_active.png");
 
     private final BattlePokemonMemory underlying;
     private final boolean isLeft;

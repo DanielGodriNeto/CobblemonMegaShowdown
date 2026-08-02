@@ -6,6 +6,7 @@ import com.cobblemon.mod.common.api.pokemon.status.Statuses;
 import com.cobblemon.mod.common.api.reactive.SimpleObservable;
 import com.cobblemon.mod.common.pokemon.status.PersistentStatus;
 import com.cobblemon.mod.common.util.MiscUtilsKt;
+import net.minecraft.server.packs.resources.ResourceManager;
 import com.github.yajatkaul.mega_showdown.MegaShowdown;
 import com.github.yajatkaul.mega_showdown.cobblemon.status.DamageStatus;
 import com.google.gson.Gson;
@@ -29,7 +30,7 @@ public class CustomTypeStatusRegistry implements JsonDataRegistry<CustomTypeStat
 
     @Override
     public @NotNull ResourceLocation getId() {
-        return ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "mega_showdown/custom_status");
+        return new ResourceLocation(MegaShowdown.MOD_ID, "mega_showdown/custom_status");
     }
 
     @Override
@@ -66,6 +67,13 @@ public class CustomTypeStatusRegistry implements JsonDataRegistry<CustomTypeStat
     }
 
     @Override
+    public void reload(@NotNull ResourceManager resourceManager) {
+        // 1.5.2 is compiled without JVM default methods, so this interface default must be restated
+        // as a delegation to the Kotlin-generated DefaultImpls (see [[cobblemon-152-api-deltas]]).
+        JsonDataRegistry.DefaultImpls.reload(this, resourceManager);
+    }
+
+    @Override
     public void reload(@NotNull Map<ResourceLocation, ? extends CustomStatusData> data) {
         data.forEach((identifier, typeData) -> {
             try {
@@ -82,7 +90,7 @@ public class CustomTypeStatusRegistry implements JsonDataRegistry<CustomTypeStat
                             typeData.damageStatusData().healingAbility()
                     );
 
-                    Statuses.registerStatus(damageStatus);
+                    Statuses.INSTANCE.registerStatus(damageStatus);
                 } else {
                     PersistentStatus status = new PersistentStatus(
                             MiscUtilsKt.cobblemonResource(typeData.name()),
@@ -92,16 +100,16 @@ public class CustomTypeStatusRegistry implements JsonDataRegistry<CustomTypeStat
                             new IntRange(typeData.minDur(), typeData.maxDur())
                     );
 
-                    Statuses.registerStatus(status);
+                    Statuses.INSTANCE.registerStatus(status);
                 }
 
-//                Cobblemon.LOGGER.info("Loaded custom statuses: {} ({})", identifier, typeData.name);
+//                MegaShowdown.LOGGER.info("Loaded custom statuses: {} ({})", identifier, typeData.name);
             } catch (Exception e) {
-                Cobblemon.LOGGER.error("Error loading custom statuses {}: {}", identifier, e.getMessage());
+                MegaShowdown.LOGGER.error("Error loading custom statuses {}: {}", identifier, e.getMessage());
             }
         });
 
-        Cobblemon.LOGGER.info("Loaded custom elemental statuses");
+        MegaShowdown.LOGGER.info("Loaded custom elemental statuses");
         observable.emit(this);
     }
 

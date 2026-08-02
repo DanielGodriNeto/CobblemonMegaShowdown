@@ -31,6 +31,9 @@ public class PokemonClientDelegateMixin {
     @Unique
     private final float mega_showdown$teraParticleCooldown = 2.0F;
 
+    @Unique
+    private final double mega_showdown$TERA_PARTICLE_DISTANCE = 25.0D;
+
     @Inject(method = "tick(Lcom/cobblemon/mod/common/entity/pokemon/PokemonEntity;)V", at = @At(value = "TAIL"))
     private void tick(PokemonEntity entity, CallbackInfo ci) {
         mega_showdown$playTera();
@@ -50,7 +53,8 @@ public class PokemonClientDelegateMixin {
         if (aspect.isEmpty()) return;
 
         double distance = player.position().distanceTo(entity.position());
-        if (distance > Cobblemon.config.getShinyNoticeParticlesDistance()) return;
+        // 1.5.2's CobblemonConfig has no shinyNoticeParticlesDistance; 13.x's default value stands in.
+        if (distance > mega_showdown$TERA_PARTICLE_DISTANCE) return;
 
         if (mega_showdown$secondsSinceLastTeraParticle() > mega_showdown$teraParticleCooldown) {
             KotlinHelperFabric.INSTANCE.playParticleEffect(TeraHelper.getTeraAnimationFromAspect(aspect.get()), "root", self.getRuntime());

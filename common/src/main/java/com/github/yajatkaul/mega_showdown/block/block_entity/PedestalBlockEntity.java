@@ -2,7 +2,6 @@ package com.github.yajatkaul.mega_showdown.block.block_entity;
 
 import com.github.yajatkaul.mega_showdown.block.MegaShowdownBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -16,8 +15,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Optional;
 
 public class PedestalBlockEntity extends BlockEntity {
     public final SimpleContainer inventory = new SimpleContainer(1);
@@ -36,29 +33,26 @@ public class PedestalBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
 
         ItemStack stack = inventory.getItem(0);
         if (!stack.isEmpty()) {
-            Tag encodedStack = stack.save(registries);
+            Tag encodedStack = stack.save(new CompoundTag());
             tag.put("Item", encodedStack);
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
 
         if (tag.contains("Item")) {
             CompoundTag itemTag = tag.getCompound("Item");
-            Optional<ItemStack> optionalStack = ItemStack.parse(registries, itemTag);
-
-            optionalStack.ifPresent(stack -> {
-                if (!stack.isEmpty()) {
-                    inventory.setItem(0, stack);
-                }
-            });
+            ItemStack stack = ItemStack.of(itemTag);
+            if (!stack.isEmpty()) {
+                inventory.setItem(0, stack);
+            }
         }
     }
 
@@ -69,8 +63,8 @@ public class PedestalBlockEntity extends BlockEntity {
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider pRegistries) {
-        return saveWithoutMetadata(pRegistries);
+    public @NotNull CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
     }
 
     public void sync() {

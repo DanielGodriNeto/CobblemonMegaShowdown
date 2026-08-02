@@ -1,7 +1,6 @@
 package com.github.yajatkaul.mega_showdown.block.custom;
 
 import com.github.yajatkaul.mega_showdown.block.block_entity.MegaStoneStandEntity;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -26,8 +25,6 @@ import org.jetbrains.annotations.Nullable;
 public class MegaStoneStand extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    public static final MapCodec<MegaStoneStand> CODEC = simpleCodec(MegaStoneStand::new);
-
     public MegaStoneStand(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
@@ -47,17 +44,17 @@ public class MegaStoneStand extends BaseEntityBlock {
     }
 
     @Override
-    protected @NotNull VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    public @NotNull VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return Block.box(2, 0, 2, 14, 20, 14);
     }
 
     @Override
-    protected @NotNull RenderShape getRenderShape(BlockState blockState) {
+    public @NotNull RenderShape getRenderShape(BlockState blockState) {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
-    protected void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {
+    public void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {
         super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl);
         if (bl) {
             this.tryDropExperience(serverLevel, blockPos, itemStack, UniformInt.of(6, 9));
@@ -65,18 +62,13 @@ public class MegaStoneStand extends BaseEntityBlock {
     }
 
     @Override
-    protected boolean canSurvive(BlockState arg, LevelReader arg2, BlockPos arg3) {
+    public boolean canSurvive(BlockState arg, LevelReader arg2, BlockPos arg3) {
         return true;
     }
 
     @Override
-    protected @NotNull BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+    public @NotNull BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         return blockState;
-    }
-
-    @Override
-    protected @NotNull MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -85,12 +77,12 @@ public class MegaStoneStand extends BaseEntityBlock {
     }
 
     @Override
-    protected @NotNull BlockState rotate(BlockState blockState, Rotation rotation) {
+    public @NotNull BlockState rotate(BlockState blockState, Rotation rotation) {
         return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
     }
 
     @Override
-    protected @NotNull BlockState mirror(BlockState blockState, Mirror mirror) {
+    public @NotNull BlockState mirror(BlockState blockState, Mirror mirror) {
         return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
     }
 }

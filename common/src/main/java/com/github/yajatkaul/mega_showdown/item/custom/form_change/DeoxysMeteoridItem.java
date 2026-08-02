@@ -52,7 +52,7 @@ public class DeoxysMeteoridItem extends PokemonSelectingBlockItem {
         }
 
         if (currentIndex + 1 > form_apply_order.size() - 1) {
-            Effect.getEffect("mega_showdown:deoxys_effect").applyEffects(pokemon, form_aspect_apply_order.getFirst(), Optional.empty(), null);
+            Effect.getEffect("mega_showdown:deoxys_effect").applyEffects(pokemon, form_aspect_apply_order.get(0), Optional.empty(), null);
         } else {
             Effect.getEffect("mega_showdown:deoxys_effect").applyEffects(pokemon, form_aspect_apply_order.get(currentIndex + 1), Optional.empty(), null);
         }

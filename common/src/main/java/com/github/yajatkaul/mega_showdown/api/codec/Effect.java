@@ -1,6 +1,7 @@
 package com.github.yajatkaul.mega_showdown.api.codec;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
@@ -54,7 +55,7 @@ public record Effect(
         PokemonBattle battle = null;
 
         if (entity != null) {
-            battle = entity.getBattle();
+            battle = entity.getBattleId() == null ? null : BattleRegistry.INSTANCE.getBattle(entity.getBattleId());
         }
 
         MSDFormChanging.FormChangeEvent event =
@@ -91,7 +92,7 @@ public record Effect(
         PokemonBattle battle = null;
 
         if (entity != null) {
-            battle = entity.getBattle();
+            battle = entity.getBattleId() == null ? null : BattleRegistry.INSTANCE.getBattle(entity.getBattleId());
         }
 
         MSDFormChanging.FormChangeEvent event =
@@ -128,7 +129,7 @@ public record Effect(
         PokemonBattle battle = null;
 
         if (entity != null) {
-            battle = entity.getBattle();
+            battle = entity.getBattleId() == null ? null : BattleRegistry.INSTANCE.getBattle(entity.getBattleId());
         }
 
         MSDFormChanging.FormChangeEvent event =
@@ -168,7 +169,7 @@ public record Effect(
         PokemonBattle battle = null;
 
         if (entity != null) {
-            battle = entity.getBattle();
+            battle = entity.getBattleId() == null ? null : BattleRegistry.INSTANCE.getBattle(entity.getBattleId());
         }
 
         MSDFormChanging.FormChangeEvent event =

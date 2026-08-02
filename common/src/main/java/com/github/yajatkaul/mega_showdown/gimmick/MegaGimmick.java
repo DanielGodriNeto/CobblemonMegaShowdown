@@ -11,6 +11,7 @@ import com.github.yajatkaul.mega_showdown.api.codec.AspectConditions;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.utils.AspectUtils;
+import com.github.yajatkaul.mega_showdown.utils.PlayerUtils;
 import com.github.yajatkaul.mega_showdown.utils.RegistryLocator;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -42,7 +43,7 @@ public record MegaGimmick(
         }
 
         PlayerPartyStore playerPartyStore = Cobblemon.INSTANCE.getStorage().getParty(player);
-        PCStore pcStore = Cobblemon.INSTANCE.getStorage().getPC(player);
+        PCStore pcStore = PlayerUtils.getPCStore(player);
 
         for (Pokemon pokemon : playerPartyStore) {
             if (pokemon.getPersistentData().getBoolean(IS_MEGA_TAG)) {

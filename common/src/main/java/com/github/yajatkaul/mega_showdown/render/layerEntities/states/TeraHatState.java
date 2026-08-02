@@ -1,12 +1,12 @@
 package com.github.yajatkaul.mega_showdown.render.layerEntities.states;
 
 import com.cobblemon.mod.common.api.scheduling.SchedulingTracker;
-import com.cobblemon.mod.common.client.render.models.blockbench.PosableState;
-import net.minecraft.world.entity.Entity;
+import com.cobblemon.mod.common.client.render.models.blockbench.PoseableEntityState;
+import com.cobblemon.mod.common.entity.generic.GenericBedrockEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class TeraHatState extends PosableState {
+public class TeraHatState extends PoseableEntityState<GenericBedrockEntity> {
     private final SchedulingTracker schedulingTracker;
 
     public TeraHatState() {
@@ -15,7 +15,7 @@ public class TeraHatState extends PosableState {
     }
 
     @Override
-    public @Nullable Entity getEntity() {
+    public @Nullable GenericBedrockEntity getEntity() {
         return null;
     }
 

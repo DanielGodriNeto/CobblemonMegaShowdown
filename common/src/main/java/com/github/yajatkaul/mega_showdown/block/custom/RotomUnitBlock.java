@@ -51,7 +51,7 @@ public class RotomUnitBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (level.isClientSide) {
             return;
         }
@@ -69,7 +69,7 @@ public class RotomUnitBlock extends Block {
     }
 
     @Override
-    protected @NotNull VoxelShape getShape(BlockState arg, BlockGetter arg2, BlockPos arg3, CollisionContext arg4) {
+    public @NotNull VoxelShape getShape(BlockState arg, BlockGetter arg2, BlockPos arg3, CollisionContext arg4) {
         return SHAPE;
     }
 }

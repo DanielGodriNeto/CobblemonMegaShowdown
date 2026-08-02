@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class TeraPouchScreen extends AbstractContainerScreen<TeraPouchScreenHandler> {
     private static final ResourceLocation GUI_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "textures/gui/tera_pouch_gui.png");
+            new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/tera_pouch_gui.png");
 
     public TeraPouchScreen(TeraPouchScreenHandler menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);

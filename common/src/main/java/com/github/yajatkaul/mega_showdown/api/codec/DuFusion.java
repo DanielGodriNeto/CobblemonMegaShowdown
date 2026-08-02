@@ -92,7 +92,6 @@ public record DuFusion(
 
                 Pokemon pokemonInside =
                         Pokemon.Companion.loadFromNBT(
-                                level.registryAccess(),
                                 pokemon.getPersistentData().getCompound("fusion_pokemon")
                         );
                 playerPartyStore.add(pokemonInside);
@@ -113,7 +112,7 @@ public record DuFusion(
             } else if (pokemonStored != null && mainPokemons.contains(pokemon.getSpecies().getName())) {
                 pokemon.setTradeable(false);
 
-                CompoundTag otherPokemonNbt = pokemonStored.saveToNBT(level.registryAccess(), new CompoundTag());
+                CompoundTag otherPokemonNbt = pokemonStored.saveToNBT(new CompoundTag());
                 pokemon.getPersistentData().put("fusion_pokemon", otherPokemonNbt);
 
                 MegaShowdownDataComponents.POKEMON_STORAGE.remove(stack);
@@ -159,7 +158,7 @@ public record DuFusion(
 
     public void onDestroyed(ItemEntity itemEntity) {
         PokemonStorge pokemonStorge = MegaShowdownDataComponents.POKEMON_STORAGE.getOrDefault(itemEntity.getItem(), PokemonStorge.defaultStorage());
-        Pokemon pokemonStored = pokemonStorge.getPokemon(itemEntity.registryAccess());
+        Pokemon pokemonStored = pokemonStorge.getPokemon(itemEntity.level().registryAccess());
 
         if (pokemonStored != null) {
             if (itemEntity.getOwner() instanceof ServerPlayer player) {

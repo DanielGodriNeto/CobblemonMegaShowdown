@@ -16,7 +16,7 @@ public class MegaShowdownTags {
         public static final TagKey<Block> POWER_SPOT = createTag("power_spot");
 
         private static TagKey<Block> createTag(String string) {
-            return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, string));
+            return TagKey.create(Registries.BLOCK, new ResourceLocation(MegaShowdown.MOD_ID, string));
         }
     }
 
@@ -34,7 +34,7 @@ public class MegaShowdownTags {
         public static final TagKey<Item> ROTOM_APPLIANCES = createTag("rotom_appliances");
 
         private static TagKey<Item> createTag(String string) {
-            return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, string));
+            return TagKey.create(Registries.ITEM, new ResourceLocation(MegaShowdown.MOD_ID, string));
         }
     }
 

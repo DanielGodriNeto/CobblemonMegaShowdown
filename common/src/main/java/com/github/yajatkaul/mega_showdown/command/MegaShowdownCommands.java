@@ -7,13 +7,14 @@ import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.api.storage.pc.PCStore;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
-import com.cobblemon.mod.common.pokemon.properties.UnaspectPropertyType;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
+import com.github.yajatkaul.mega_showdown.utils.AspectUtils;
 import com.github.yajatkaul.mega_showdown.components.MegaShowdownDataComponents;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.datapack.MegaShowdownDatapackRegister;
 import com.github.yajatkaul.mega_showdown.gimmick.MaxGimmick;
 import com.github.yajatkaul.mega_showdown.gimmick.MegaGimmick;
+import com.github.yajatkaul.mega_showdown.utils.PlayerUtils;
 import com.github.yajatkaul.mega_showdown.utils.RegistryLocator;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -119,7 +120,7 @@ public class MegaShowdownCommands {
 
         PlayerPartyStore playerPartyStore = Cobblemon.INSTANCE.getStorage().getParty(player);
         reset(playerPartyStore);
-        PCStore pcStore = Cobblemon.INSTANCE.getStorage().getPC(player);
+        PCStore pcStore = PlayerUtils.getPCStore(player);
         reset(pcStore);
 
         return 1;
@@ -127,7 +128,7 @@ public class MegaShowdownCommands {
 
     private static void reset(PokemonStore<?> pokemonStore) {
         for (Pokemon pokemon : pokemonStore) {
-            boolean hasMega = SpeciesFeatureAssignments.getFeatures(pokemon.getSpecies()).contains("mega_evolution");
+            boolean hasMega = SpeciesFeatureAssignments.INSTANCE.getFeatures(pokemon.getSpecies()).contains("mega_evolution");
             if (hasMega) {
                 MegaGimmick.unmegaEvolve(pokemon);
             }
@@ -144,7 +145,7 @@ public class MegaShowdownCommands {
                     }
                 }
             } else if (pokemon.getAspects().contains("msd:dmax")) {
-                UnaspectPropertyType.INSTANCE.fromString("msd:dmax").apply(pokemon);
+                AspectUtils.removeForcedAspect(pokemon, "msd:dmax");
                 Effect.getEffect("mega_showdown:dynamax").revertEffects(pokemon, List.of(), Optional.empty(), null);
 
                 if (pokemon.getEntity() != null) {
@@ -159,12 +160,13 @@ public class MegaShowdownCommands {
 
             if (pokemon.getAspects().stream().anyMatch((a -> a.startsWith("msd:tera_")))) {
                 pokemon.getAspects().stream().filter(a -> a.startsWith("msd:tera_")).forEach(name -> {
-                    UnaspectPropertyType.INSTANCE.fromString(name).apply(pokemon);
+                    AspectUtils.removeForcedAspect(pokemon, name);
                 });
-                UnaspectPropertyType.INSTANCE.fromString("play_tera").apply(pokemon);
-                if (pokemon.getEntity() instanceof PokemonEntity pokemonEntity) {
+                AspectUtils.removeForcedAspect(pokemon, "play_tera");
+                PokemonEntity pokemonEntity = pokemon.getEntity();
+                if (pokemonEntity != null) {
                     if (MegaShowdownConfig.legacyTeraEffect) {
-                        pokemon.getEntity().setGlowingTag(false);
+                        pokemonEntity.setGlowingTag(false);
                         if (pokemonEntity.level() instanceof ServerLevel serverLevel) {
                             ServerScoreboard scoreboard = serverLevel.getScoreboard();
                             scoreboard.removePlayerFromTeam(pokemonEntity.getScoreboardName());

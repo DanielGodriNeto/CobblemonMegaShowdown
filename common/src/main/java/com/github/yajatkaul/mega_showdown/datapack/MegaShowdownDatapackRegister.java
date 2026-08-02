@@ -13,30 +13,30 @@ import net.minecraft.server.MinecraftServer;
 
 public class MegaShowdownDatapackRegister {
     public static final ResourceKey<Registry<Effect>> EFFECT_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "effect"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "effect"));
 
     public static final ResourceKey<Registry<FormChangeToggleInteractItem>> FORM_CHANGE_TOGGLE_INTERACT_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "form_change_toggle_interact"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "form_change_toggle_interact"));
     public static final ResourceKey<Registry<FormChangeInteractItem>> FORM_CHANGE_INTERACT_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "form_change_interact"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "form_change_interact"));
     public static final ResourceKey<Registry<SoloFusion>> SOLO_FUSION_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "solo_fusion"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "solo_fusion"));
     public static final ResourceKey<Registry<DuFusion>> DU_FUSION_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "du_fusion"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "du_fusion"));
     public static final ResourceKey<Registry<MaxGimmick>> GMAX_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "gmax"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "gmax"));
     public static final ResourceKey<Registry<HeldItemFormChange>> HELD_ITEM_FORM_CHANGE_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "held_form_change"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "held_form_change"));
     public static final ResourceKey<Registry<MegaGimmick>> MEGA_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "mega"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "mega"));
     public static final ResourceKey<Registry<ShowdownItem>> SHOWDOWN_ITEM_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "showdown_item"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "showdown_item"));
     public static final ResourceKey<Registry<ZCrystal>> Z_CRYSTAL_ITEM_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "z_crystal_item"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "z_crystal_item"));
     public static final ResourceKey<Registry<BattleFormChange>> BATTLE_FORM_CHANGE_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "battle_form"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "battle_form"));
     public static final ResourceKey<Registry<BattleEffect>> BATTLE_EFFECT_REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MegaShowdown.MOD_ID, "battle_effect"));
+            ResourceKey.createRegistryKey(new ResourceLocation(MegaShowdown.MOD_ID, "battle_effect"));
 
     public static Registry<MegaGimmick> MEGA_REGISTRY;
     public static Registry<ShowdownItem> SHOWDOWN_ITEM_REGISTRY;

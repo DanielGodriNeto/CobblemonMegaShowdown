@@ -107,7 +107,7 @@ public record BattlePokemonState(
                 switch (vol.getId()) {
                     case "focusenergy" -> statChanges.compute("crt", (key, value) -> (value == null ? 0 : value) + 2);
                     case "dragoncheer" -> {
-                        boolean isDragon = pokemon.getEffectedPokemon().getPrimaryType() == ElementalTypes.DRAGON || pokemon.getEffectedPokemon().getSecondaryType() == ElementalTypes.DRAGON;
+                        boolean isDragon = pokemon.getEffectedPokemon().getPrimaryType() == ElementalTypes.INSTANCE.getDRAGON() || pokemon.getEffectedPokemon().getSecondaryType() == ElementalTypes.INSTANCE.getDRAGON();
                         statChanges.compute("crt", (key, value) -> (value == null ? 0 : value) + (isDragon ? 2 : 1));
                     }
                     default -> {

@@ -8,7 +8,7 @@ import java.util.List;
 
 public abstract class AbstractSideHandler {
     protected static void sendEntityEffect(PokemonBattle battle, EffectWrapper effect, PokemonEntity entity, String locator) {
-        SpawnSnowstormEntityParticlePacket packet = new SpawnSnowstormEntityParticlePacket(effect.effectId(), entity.getId(), List.of(locator), null, null);
+        SpawnSnowstormEntityParticlePacket packet = new SpawnSnowstormEntityParticlePacket(effect.effectId(), entity.getId(), locator);
         battle.sendUpdate(packet);
     }
 }

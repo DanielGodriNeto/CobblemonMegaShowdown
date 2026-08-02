@@ -17,7 +17,7 @@ public class CustomHitBoxBlock extends Block {
     }
 
     @Override
-    protected @NotNull VoxelShape getShape(BlockState arg, BlockGetter arg2, BlockPos arg3, CollisionContext arg4) {
+    public @NotNull VoxelShape getShape(BlockState arg, BlockGetter arg2, BlockPos arg3, CollisionContext arg4) {
         return SHAPE;
     }
 }

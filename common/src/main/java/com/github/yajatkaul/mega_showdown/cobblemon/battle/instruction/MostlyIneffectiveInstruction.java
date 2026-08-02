@@ -23,13 +23,9 @@ public record MostlyIneffectiveInstruction(
         if (battlePokemon == null) return;
 
         pokemonBattle.dispatchGo(() -> {
-            CauserInstruction lastCauser = instructionSet.getMostRecentCauser(this);
-            if (lastCauser instanceof MoveInstruction && !((MoveInstruction) lastCauser).getSpreadTargets().isEmpty()) {
-                MutableComponent pokemonName = battlePokemon.getName();
-                pokemonBattle.broadcastChatMessage(LocalizationUtilsKt.battleLang("mostlyIneffective_spread", pokemonName).withStyle(ChatFormatting.YELLOW));
-            } else {
-                pokemonBattle.broadcastChatMessage(LocalizationUtilsKt.battleLang("mostlyIneffective").withStyle(ChatFormatting.YELLOW));
-            }
+            // TODO(Phase 3): 1.5.2 MoveInstruction has no getSpreadTargets() (no multi-battles), so the
+            // "_spread" variant of this message is unreachable until multi-battle support returns.
+            pokemonBattle.broadcastChatMessage(LocalizationUtilsKt.battleLang("mostlyIneffective").withStyle(ChatFormatting.YELLOW));
             pokemonBattle.getMinorBattleActions().put(battlePokemon.getUuid(), message);
             return Unit.INSTANCE;
         });
