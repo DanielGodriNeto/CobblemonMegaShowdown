@@ -12,6 +12,7 @@
     0.0
   ],
   "rootBone": "megablockthing",
+  "animations": [],
   "poses": {
     "idle": {
       "allPoseTypes": true
