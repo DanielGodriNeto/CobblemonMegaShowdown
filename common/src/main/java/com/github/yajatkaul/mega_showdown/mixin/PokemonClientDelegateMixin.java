@@ -15,7 +15,8 @@ public abstract class PokemonClientDelegateMixin {
     public PokemonEntity currentEntity;
 
     @Inject(
-            method = "onSyncedDataUpdated",
+            // 1.5.2 name; 13.x called this onSyncedDataUpdated.
+            method = "onTrackedDataSet",
             at = @At(
                     value = "INVOKE",
                     target = "Ljava/util/Set;contains(Ljava/lang/Object;)Z",

@@ -23,7 +23,11 @@ import java.util.function.Consumer;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
 
-    @Inject(method = "reloadShaders", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;loadBlurEffect(Lnet/minecraft/server/packs/resources/ResourceProvider;)V"))
+    // 1.20.1 has no loadBlurEffect (1.21-only). shutdownShaders() is the equivalent anchor: it runs after every
+    // vanilla shader has been added to the local list and before that list is installed.
+    // @Local(ordinal = 1) still resolves — generics are erased, so it counts List locals: 0 = the Program list,
+    // 1 = the Pair<ShaderInstance, Consumer<ShaderInstance>> list.
+    @Inject(method = "reloadShaders", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;shutdownShaders()V"))
     private void onShaderLoad(ResourceProvider provider, CallbackInfo info, @Local(ordinal = 1) List<Pair<ShaderInstance, Consumer<ShaderInstance>>> programs) throws IOException {
         ShaderRegister register = new ShaderRegister() {
 

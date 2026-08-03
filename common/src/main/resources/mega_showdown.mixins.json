@@ -24,7 +24,6 @@
     "MovesAccessor",
     "PlayerPartyStoreMixin",
     "PokemonEntityMixin",
-    "PokemonSpeciesMixin",
     "TamableAnimalMixin",
     "TeraTypesAccessor",
     "battle.BattleGimmickButtonCompanionMixin",

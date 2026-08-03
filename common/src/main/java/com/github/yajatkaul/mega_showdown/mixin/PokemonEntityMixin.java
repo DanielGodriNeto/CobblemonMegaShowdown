@@ -10,6 +10,8 @@ import com.github.yajatkaul.mega_showdown.render.layerEntities.states.TeraCrysta
 import com.github.yajatkaul.mega_showdown.utils.duck.cobblemon.interfaces.PokemonEntityDuck;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -50,11 +52,20 @@ public abstract class PokemonEntityMixin implements PokemonEntityDuck {
         }
     }
 
+    // 1.5.2 has no showInteractionWheel method — the wheel is opened inline in mobInteract, which sends
+    // InteractPokemonUIPacket when the owner main-hand interacts while sneaking. Injecting at HEAD keeps our
+    // packet ahead of Cobblemon's, so WheelDataClient is populated before the GUI-creation event fires.
+    // remap = true overrides the class-level remap = false: mobInteract is vanilla, not a Cobblemon method.
     @Inject(
-            method = "showInteractionWheel",
-            at = @At("HEAD")
+            method = "mobInteract",
+            at = @At("HEAD"),
+            remap = true
     )
-    private void showInteractionWheelInject(ServerPlayer player, ItemStack itemStack, CallbackInfo ci) {
+    private void showInteractionWheelInject(Player interactingPlayer, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        if (hand != InteractionHand.MAIN_HAND) return;
+        if (!(interactingPlayer instanceof ServerPlayer player)) return;
+        if (!player.isShiftKeyDown()) return;
+
         PokemonEntity self = (PokemonEntity) (Object) this;
         Pokemon pokemon = self.getPokemon();
 
@@ -85,12 +96,13 @@ public abstract class PokemonEntityMixin implements PokemonEntityDuck {
         }
     }
 
+    // 1.5.2 calls this offerHeldItem and has no isCosmetic flag (13.x: offerItem(player, stack, isCosmetic)).
     @Inject(
-            method = "offerItem",
+            method = "offerHeldItem",
             at = @At("HEAD"),
             cancellable = true
     )
-    private void injectShoulder(Player player, ItemStack stack, boolean isCosmetic, CallbackInfoReturnable<Boolean> cir) {
+    private void injectShoulder(Player player, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         PokemonEntity self = (PokemonEntity) (Object) this;
         Pokemon pokemon = self.getPokemon();
 
