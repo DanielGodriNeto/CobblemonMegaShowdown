@@ -6,10 +6,8 @@ import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.drop.ItemDropEntry;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.battles.BattleFaintedEvent;
-import com.cobblemon.mod.common.api.events.battles.BattleFledEvent;
 import com.cobblemon.mod.common.api.events.battles.BattleStartedPostEvent;
 import com.cobblemon.mod.common.api.events.battles.BattleStartedPreEvent;
-import com.cobblemon.mod.common.api.events.battles.BattleVictoryEvent;
 import com.cobblemon.mod.common.api.events.drops.LootDroppedEvent;
 import com.cobblemon.mod.common.api.events.pokeball.ThrownPokeballHitEvent;
 import com.cobblemon.mod.common.api.events.pokemon.HeldItemEvent;
@@ -29,6 +27,7 @@ import com.github.yajatkaul.mega_showdown.api.codec.HeldItemFormChange;
 import com.github.yajatkaul.mega_showdown.api.codec.ZCrystal;
 import com.github.yajatkaul.mega_showdown.api.event.DynamaxEndCallback;
 import com.github.yajatkaul.mega_showdown.api.event.DynamaxStartCallback;
+import com.github.yajatkaul.mega_showdown.api.event.MegaEvolutionCallback;
 import com.github.yajatkaul.mega_showdown.api.event.UltraBurstCallback;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.datapack.MegaShowdownDatapackRegister;
@@ -67,16 +66,15 @@ public class CobbleEvents {
         CobblemonEvents.LOOT_DROPPED.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::dropShardPokemon));
 
         // 1.5.2 backport: PokemonBattle has no onEndHandlers, so the per-battle end hook that used
-        // to be registered in hookBattleStarted is a pair of global subscriptions instead.
-        CobblemonEvents.BATTLE_VICTORY.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::battleEnded));
-        CobblemonEvents.BATTLE_FLED.subscribe(Priority.NORMAL, Observables.handler(CobbleEvents::battleFled));
+        // to be registered in hookBattleStarted lives in BattleCloseMixin instead — see that class
+        // for why BATTLE_VICTORY + BATTLE_FLED are not enough to cover every way a battle can end.
 
-        // TODO(Phase 3 — gimmick re-fit): Cobblemon 1.5.2 has no MEGA_EVOLUTION,
-        // TERASTALLIZATION, ZPOWER_USED, or FORME_CHANGE observables (the
+        // TODO(Phase 3 — gimmick re-fit): Cobblemon 1.5.2 has no TERASTALLIZATION,
+        // ZPOWER_USED, or FORME_CHANGE observables (the
         // api.events.battles.instruction package does not exist). The removed
-        // subscriptions + handlers (megaEvolution, terrastallizationUsed,
-        // zMovesUsed, formChanged) must be re-wired to read the interpreter /
-        // instruction stream via ShowdownInterpreterMixin. Original event-driven
+        // subscriptions + handlers (terrastallizationUsed, zMovesUsed, formChanged)
+        // must be re-wired to read the interpreter / instruction stream, the way
+        // MegaInstructionMixin now does for mega evolution. Original event-driven
         // impls preserved in git history (branch: 1.21 line) — see BACKPORT plan
         // Phase 3. Also removed: POKEMON_HEALED (no PokemonHealedEvent/HealingSource)
         // and RIDE_EVENT_PRE (no RidePokemonEvent) — RED features, drop/re-fit.
@@ -84,6 +82,7 @@ public class CobbleEvents {
         DynamaxStartCallback.EVENT.register(CobbleEvents::dynamaxStarted);
         DynamaxEndCallback.EVENT.register(CobbleEvents::dynamaxEnded);
         UltraBurstCallback.EVENT.register(CobbleEvents::ultraBurst);
+        MegaEvolutionCallback.EVENT.register(CobbleEvents::megaEvolution);
     }
 
     private static void dropShardPokemon(LootDroppedEvent event) {
@@ -206,6 +205,11 @@ public class CobbleEvents {
         UltraGimmick.ultraBurstInBattle(pokemon, battlePokemon);
     }
 
+    private static void megaEvolution(PokemonBattle battle, BattlePokemon battlePokemon) {
+        AdvancementHelper.grantAdvancement(battlePokemon.getOriginalPokemon().getOwnerPlayer(), "mega/mega_evolve");
+        MegaGimmick.megaEvolveInBattle(battlePokemon.getEffectedPokemon(), battlePokemon);
+    }
+
     private static void dynamaxEnded(PokemonBattle battle, BattlePokemon battlePokemon) {
         Pokemon pokemon = battlePokemon.getEffectedPokemon();
         MaxGimmick.startGradualScalingDown(pokemon);
@@ -277,14 +281,6 @@ public class CobbleEvents {
         if (MegaShowdownConfig.debugMode) {
             event.getBattle().setMute(false);
         }
-    }
-
-    private static void battleEnded(BattleVictoryEvent event) {
-        event.getBattle().getPlayers().forEach(AspectUtils::revertPokemonsIfRequiredBattleEnd);
-    }
-
-    private static void battleFled(BattleFledEvent event) {
-        event.getBattle().getPlayers().forEach(AspectUtils::revertPokemonsIfRequiredBattleEnd);
     }
 
     private static void heldItemChange(HeldItemEvent.Pre event) {
