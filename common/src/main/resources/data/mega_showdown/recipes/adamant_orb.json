@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "acb",
+    "cdc",
+    "acb"
+  ],
+  "key": {
+    "a": {
+      "item": "cobblemon:steel_gem"
+    },
+    "b": {
+      "item": "cobblemon:dragon_gem"
+    },
+    "c": {
+      "item": "minecraft:tinted_glass"
+    },
+    "d": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "result": {
+    "item": "mega_showdown:adamant_orb"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:honey_bottle"
+    },
+    {
+      "item": "mega_showdown:max_mushroom"
+    }
+  ],
+  "result": {
+    "item": "mega_showdown:max_honey"
+  }
+}

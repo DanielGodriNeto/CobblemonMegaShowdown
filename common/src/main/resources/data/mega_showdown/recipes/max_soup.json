@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "foods",
+  "key": {
+    "a": {
+      "item": "mega_showdown:max_mushroom"
+    },
+    "b": {
+      "item": "minecraft:bowl"
+    }
+  },
+  "pattern": [
+    "aaa",
+    " b "
+  ],
+  "result": {
+    "item": "mega_showdown:max_soup"
+  }
+}

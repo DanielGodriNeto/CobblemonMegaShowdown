@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "cobblemon:restoration_tank"
+    }
+  },
+  "pattern": [
+    "RRR",
+    "RTR",
+    "III"
+  ],
+  "result": {
+    "item": "mega_showdown:reassembly_unit"
+  }
+}

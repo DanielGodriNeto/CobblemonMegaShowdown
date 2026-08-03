@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "cobblemon:exp_candy_s"
+    },
+    "M": {
+      "item": "mega_showdown:max_mushroom"
+    }
+  },
+  "pattern": [
+    " E ",
+    "EME",
+    " E "
+  ],
+  "result": {
+    "item": "mega_showdown:dynamax_candy"
+  }
+}

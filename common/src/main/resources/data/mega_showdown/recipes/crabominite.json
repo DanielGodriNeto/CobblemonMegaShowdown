@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "#": {
+      "item": "minecraft:diamond"
+    },
+    "b": {
+      "item": "cobblemon:ice_gem"
+    },
+    "l": {
+      "item": "cobblemon:black_belt"
+    },
+    "e": {
+      "item": "mega_showdown:mega_stone"
+    }
+  },
+  "pattern": [
+    " b ",
+    "lel",
+    " # "
+  ],
+  "result": {
+    "item": "mega_showdown:crabominite"
+  }
+}

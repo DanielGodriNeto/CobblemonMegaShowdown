@@ -3,7 +3,7 @@
   "pokemons": ["Charizard"],
   "aspect_conditions": {
     "apply": {
-      "aspects": ["mega_evolution=mega_x"]
+      "aspects": ["mega_evolution=mega-x"]
     },
     "revert": {
       "aspects": ["mega_evolution=none"]

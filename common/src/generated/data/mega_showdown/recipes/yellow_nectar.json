@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "minecraft:honeycomb"
+    },
+    "Y": {
+      "item": "minecraft:sunflower"
+    }
+  },
+  "pattern": [
+    "   ",
+    "HYH",
+    " H "
+  ],
+  "result": {
+    "item": "mega_showdown:yellow_nectar"
+  }
+}

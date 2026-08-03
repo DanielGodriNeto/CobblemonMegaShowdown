@@ -17,18 +17,28 @@ public abstract class PokemonClientDelegateMixin {
     @Inject(
             // 1.5.2 name; 13.x called this onSyncedDataUpdated.
             method = "onTrackedDataSet",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/Set;contains(Ljava/lang/Object;)Z",
-                    shift = At.Shift.AFTER
-            ),
+            // 13.x anchored on the `Set.contains` of its accessor set. 1.5.2 dispatches with a chain
+            // of identity comparisons instead and has no ASPECTS branch at all, so there is nothing
+            // to anchor on — inject at HEAD and filter for the accessor here. Getting this wrong is
+            // not a silent no-op: a failed injector aborts the whole class transform, and
+            // PokemonEntity's constructor loads this delegate, so *no* Pokémon spawns client-side.
+            at = @At("HEAD"),
             remap = false
     )
     public void inject(EntityDataAccessor<?> data, CallbackInfo ci) {
-        var currentAspects = currentEntity.getAspects();
-        var pokemon = currentEntity.getPokemon();
-        pokemon.setAspects(currentAspects);
+        if (!PokemonEntity.getASPECTS().equals(data)) {
+            return;
+        }
+
+        PokemonEntity entity = currentEntity;
+        if (entity == null) {
+            return;
+        }
+
+        // The tracked value is already applied by the time the delegate is notified.
+        var pokemon = entity.getPokemon();
+        pokemon.setAspects(entity.getAspects());
         pokemon.updateForm();
-        currentEntity.refreshDimensions();
+        entity.refreshDimensions();
     }
 }

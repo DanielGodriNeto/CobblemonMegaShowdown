@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mega_showdown:keystone_block"
+    }
+  ],
+  "result": {
+    "item": "mega_showdown:keystone",
+    "count": 9
+  }
+}
