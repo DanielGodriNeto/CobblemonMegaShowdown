@@ -83,7 +83,7 @@ class Side {
     this.faintedThisTurn = null;
     this.totalFainted = 0;
     this.zMoveUsed = false;
-	this.dynamaxUsed = false;
+    this.dynamaxUsed = false;
     this.sideConditions = {};
     this.slotConditions = [];
     for (let i = 0; i < this.active.length; i++)
@@ -123,7 +123,7 @@ class Side {
       return false;
     const active = this.active[0];
     if (active && active.terastallized)
-		return false;
+      return false;
     return !this.dynamaxUsed;
   }
   getChoice() {
@@ -554,7 +554,7 @@ ${sideUpdate}`);
       mega: mega || ultra,
       zmove: zMove,
       maxMove: maxMove ? maxMove.id : void 0,
-	  dynamax: dynamax,
+      dynamax: dynamax,
       terastallize: terastallize ? pokemon.teraType : void 0
     });
     if (pokemon.maybeDisabled) {

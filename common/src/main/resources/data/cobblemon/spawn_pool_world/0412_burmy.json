@@ -11,7 +11,7 @@
                 "treetop"
             ],
             "type": "pokemon",
-            "spawnablePositionType": "grounded",
+            "context": "grounded",
             "bucket": "common",
             "level": "1-25",
             "weight": 9.0,
@@ -40,7 +40,7 @@
                 "treetop"
             ],
             "type": "pokemon",
-            "spawnablePositionType": "grounded",
+            "context": "grounded",
             "bucket": "common",
             "level": "1-25",
             "weight": 9.0,

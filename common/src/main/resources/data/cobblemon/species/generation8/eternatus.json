@@ -162,8 +162,8 @@
     "tutor:shadowball",
     "tutor:sleeptalk",
     "tutor:sludgebomb",
-    "legacy:round",
-    "legacy:snore"
+    "tm:round",
+    "tm:snore"
   ],
   "evolutions": [],
   "forms": [

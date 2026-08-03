@@ -3467,46 +3467,46 @@ const Moves = {
     priority: 0,
     flags: { bypasssub: 1, metronome: 1 },
     volatileStatus: "curse",
-	onModifyMove(move, source, target) {
-		const isGhost = source.hasType("Ghost");
-		const isGhostTera = source.teraType === "Ghost" || (source.hasType("Ghost") && source.teraType === "Stellar");
-		if (!source.terastallized) {
-			if (!isGhost) {
-				move.target = move.nonGhostTarget;
-			} else if (source.isAlly(target)) {
-				move.target = "randomNormal";
-			}
-		}
-		if (source.terastallized) {
-			if (!isGhostTera) {
-				move.target = move.nonGhostTarget;
-			} else if (source.isAlly(target)) {
-				move.target = "randomNormal";
-			}
-		}
-	},
-    onTryHit(target, source, move) {
-		const isGhost = source.hasType("Ghost");
-		const isGhostTera = source.teraType === "Ghost" || (source.hasType("Ghost") && source.teraType === "Stellar");
+    onModifyMove(move, source, target) {
+      const isGhost = source.hasType("Ghost");
+      const isGhostTera = source.teraType === "Ghost" || (source.hasType("Ghost") && source.teraType === "Stellar");
       if (!source.terastallized) {
-		  if (!isGhost) {
-			  delete move.volatileStatus;
-			  delete move.onHit;
-			  move.self = { boosts: { spe: -1, atk: 1, def: 1 } };
-		  } else if (move.volatileStatus && target.volatiles["curse"]) {
-			  return false;
-		  }
-	  }
-	  if (source.terastallized) {
-		  if (!isGhostTera) {
-			  delete move.volatileStatus;
-			  delete move.onHit;
-			  move.self = { boosts: { spe: -1, atk: 1, def: 1 } };
-		  } else if (move.volatileStatus && target.volatiles["curse"]) {
-			  return false;
-		  }
-	  }
-	}, 
+        if (!isGhost) {
+          move.target = move.nonGhostTarget;
+        } else if (source.isAlly(target)) {
+          move.target = "randomNormal";
+        }
+      }
+      if (source.terastallized) {
+        if (!isGhostTera) {
+          move.target = move.nonGhostTarget;
+        } else if (source.isAlly(target)) {
+          move.target = "randomNormal";
+        }
+      }
+    },
+    onTryHit(target, source, move) {
+      const isGhost = source.hasType("Ghost");
+      const isGhostTera = source.teraType === "Ghost" || (source.hasType("Ghost") && source.teraType === "Stellar");
+      if (!source.terastallized) {
+        if (!isGhost) {
+          delete move.volatileStatus;
+          delete move.onHit;
+          move.self = { boosts: { spe: -1, atk: 1, def: 1 } };
+        } else if (move.volatileStatus && target.volatiles["curse"]) {
+          return false;
+        }
+      }
+      if (source.terastallized) {
+        if (!isGhostTera) {
+          delete move.volatileStatus;
+          delete move.onHit;
+          move.self = { boosts: { spe: -1, atk: 1, def: 1 } };
+        } else if (move.volatileStatus && target.volatiles["curse"]) {
+          return false;
+        }
+      }
+    },
     onHit(target, source) {
       this.directDamage(source.maxhp / 2, source, source);
     },
@@ -20341,11 +20341,11 @@ const Moves = {
         this.attrLastMove("[anim] Tera Blast " + source.teraType);
       }
     },
-	onModifyType(move, pokemon, target) {
-	  if (pokemon.terastallized) {
-		  move.type = pokemon.teraType.charAt(0).toUpperCase() + pokemon.teraType.slice(1);
-	  }
-	},
+    onModifyType(move, pokemon, target) {
+      if (pokemon.terastallized) {
+        move.type = pokemon.teraType.charAt(0).toUpperCase() + pokemon.teraType.slice(1);
+      }
+    },
     onModifyMove(move, pokemon) {
       if (pokemon.terastallized && pokemon.getStat("atk", false, true) > pokemon.getStat("spa", false, true)) {
         move.category = "Physical";
@@ -21801,7 +21801,7 @@ const Moves = {
     accuracy: 100,
     basePower: 15,
     basePowerCallback(pokemon, target, move) {
-      if (pokemon.species.name === "Greninja-Ash" && pokemon.hasAbility("battlebond") && !pokemon.transformed) {	
+      if (pokemon.species.name === "Greninja-Ash" && pokemon.hasAbility("battlebond") && !pokemon.transformed) {
         return move.basePower + 5;
       }
       return move.basePower;
@@ -21812,10 +21812,10 @@ const Moves = {
     priority: 1,
     flags: { protect: 1, mirror: 1, metronome: 1 },
     multihit: [2, 5],
-	onModifyMove(move, pokemon) {
-	  if (pokemon.species.name === "Greninja-Ash" && pokemon.hasAbility("battlebond") && !pokemon.transformed) {	
-		move.multihit = [3, 5];
-	  }
+    onModifyMove(move, pokemon) {
+      if (pokemon.species.name === "Greninja-Ash" && pokemon.hasAbility("battlebond") && !pokemon.transformed) {
+        move.multihit = [3, 5];
+      }
     },
     secondary: null,
     target: "normal",

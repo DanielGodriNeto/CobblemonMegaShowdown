@@ -10,7 +10,7 @@
       "presets": [
         "natural"
       ],
-      "spawnablePositionType": "grounded",
+      "context": "grounded",
       "bucket": "rare",
       "level": "24-49",
       "weight": 10.0,
@@ -34,7 +34,7 @@
       "presets": [
         "natural"
       ],
-      "spawnablePositionType": "grounded",
+      "context": "grounded",
       "bucket": "rare",
       "level": "24-49",
       "weight": 10.0,

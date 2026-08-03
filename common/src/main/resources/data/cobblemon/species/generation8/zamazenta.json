@@ -168,8 +168,8 @@
     "tutor:swift",
     "tutor:thunderfang",
     "tutor:wildcharge",
-    "legacy:round",
-    "legacy:snore"
+    "tm:round",
+    "tm:snore"
   ],
   "labels": [
     "gen8",

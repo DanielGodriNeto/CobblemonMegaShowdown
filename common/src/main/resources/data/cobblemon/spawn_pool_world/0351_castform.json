@@ -10,7 +10,7 @@
         "natural"
       ],
       "type": "pokemon",
-      "spawnablePositionType": "grounded",
+      "context": "grounded",
       "bucket": "rare",
       "level": "23-48",
       "weight": 10.0,
@@ -36,7 +36,7 @@
         "natural"
       ],
       "type": "pokemon",
-      "spawnablePositionType": "grounded",
+      "context": "grounded",
       "bucket": "rare",
       "level": "23-48",
       "weight": 10.0,
@@ -56,7 +56,7 @@
         "natural"
       ],
       "type": "pokemon",
-      "spawnablePositionType": "grounded",
+      "context": "grounded",
       "bucket": "rare",
       "level": "23-48",
       "weight": 10.0,
@@ -82,7 +82,7 @@
         "natural"
       ],
       "type": "pokemon",
-      "spawnablePositionType": "grounded",
+      "context": "grounded",
       "bucket": "rare",
       "level": "23-48",
       "weight": 10.0,

@@ -11,7 +11,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 public class ShowdownPatcher {
-    private static final String SHOWDOWN_VERSION = "1.2.2";
+    // Bumped when the bundled Showdown overlay changes. Installs record this in
+    // showdown/MSDPatch.json and skip re-copying while it matches, so the patch set
+    // being rebased onto the Cobblemon 1.5.2 Showdown snapshot has to bump it or
+    // existing worlds keep the stale 13.x-era files.
+    private static final String SHOWDOWN_VERSION = "1.2.2+1.5.2";
     private static final Gson GSON = new Gson();
 
     public static void patch() {

@@ -119,10 +119,10 @@
     "tutor:superpower",
     "tutor:thunderpunch",
     "tutor:zenheadbutt",
-    "legacy:attract",
-    "legacy:coaching",
-    "legacy:round",
-    "legacy:snore"
+    "tm:attract",
+    "tutor:coaching",
+    "tm:round",
+    "tm:snore"
   ],
   "evolutions": [
     {

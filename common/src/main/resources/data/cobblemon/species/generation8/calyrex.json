@@ -175,9 +175,7 @@
         "tutor:glaciallance",
         "tutor:irondefense",
         "tutor:lashout",
-        "tutor:psychic",
-        "legacy:round",
-        "legacy:snore"
+        "tutor:psychic"
       ],
       "labels": [
         "gen8",
@@ -346,10 +344,7 @@
         "tutor:expandingforce",
         "tutor:gigadrain",
         "tutor:lashout",
-        "tutor:psychic",
-        "legacy:round",
-        "legacy:snore",
-        "legacy:uproar"
+        "tutor:psychic"
       ],
       "labels": [
         "gen8",
@@ -455,10 +450,7 @@
     "tm:zenheadbutt",
     "tutor:expandingforce",
     "tutor:gigadrain",
-    "tutor:psychic",
-    "legacy:round",
-    "legacy:snore",
-    "legacy:uproar"
+    "tutor:psychic"
   ],
   "labels": [
     "gen8",

@@ -213,7 +213,7 @@ class Pokemon {
     this.addedType = "";
     this.knownType = true;
     this.apparentType = this.baseSpecies.types.join("/");
-	this.teraType = this.set.teraType || this.types[0];
+    this.teraType = this.set.teraType || this.types[0];
     this.switchFlag = false;
     this.forceSwitchFlag = false;
     this.skipBeforeSwitchOutEventFlag = false;
@@ -703,13 +703,13 @@ class Pokemon {
       return true;
     return !!(baseMove.category === "Status" && (this.hasItem("assaultvest") || this.volatiles["taunt"]));
   }
-  getDynamaxRequest(skipChecks) {  
+  getDynamaxRequest(skipChecks) {
     if (!skipChecks) {
       if (!this.side.canDynamaxNow())
         return;
-		if (this.species.isMega || this.species.isPrimal || this.species.forme === "Ultra" || this.getItem().zMove || this.terastallized || (this.canMegaEvo && this.species.baseSpecies !== "Rayquaza")) {
+      if (this.species.isMega || this.species.isPrimal || this.species.forme === "Ultra" || this.getItem().zMove || this.terastallized || (this.canMegaEvo && this.species.baseSpecies !== "Rayquaza")) {
         return;
-	  } 
+      }
       if (this.species.cannotDynamax || this.illusion?.species.cannotDynamax)
         return;
     }
@@ -1173,14 +1173,11 @@ class Pokemon {
       source,
       effect
     });
-	if (this.baseSpecies.forme?.startsWith("Mega")) {
-		const baseForm = this.battle.dex.species.get(this.baseSpecies.baseSpecies);
-		//this.battle.debug(`Reverting ${this.name} from Mega to base species ${baseForm.name} upon fainting`);
-		this.formeChange(baseForm.name, null, true);
-		this.baseSpecies = baseForm;
-		//this.setAbility(baseForm.abilities[0]); // Reset base ability (optional but useful)
-		delete this.canMegaEvo;
-		//console.log(`[DEBUG] ${this.name} reverted to base species ${baseForm.name} on faint`);
+    if (this.baseSpecies.forme?.startsWith("Mega")) {
+      const baseForm = this.battle.dex.species.get(this.baseSpecies.baseSpecies);
+      this.formeChange(baseForm.name, null, true);
+      this.baseSpecies = baseForm;
+      delete this.canMegaEvo;
     }
     return d;
   }
@@ -1690,7 +1687,7 @@ class Pokemon {
       return true;
     if (!negateImmunity && this.hasType("Flying") && !(this.hasType("???") && "roost" in this.volatiles))
       return false;
-    if (this.hasAbility(['levitate', 'eelevate']) && !this.battle.suppressingAbility(this))
+    if (this.hasAbility(["levitate", "eelevate"]) && !this.battle.suppressingAbility(this))
       return null;
     if ("magnetrise" in this.volatiles)
       return false;
@@ -1720,20 +1717,21 @@ class Pokemon {
    * the Utility Umbrella is active for the Pokemon.
    */
   effectiveWeather(sourceEffect, message) {
-    if (!sourceEffect && this.battle.effect) sourceEffect = this.battle.effect;
+    if (!sourceEffect && this.battle.effect)
+      sourceEffect = this.battle.effect;
     const weather = this.battle.field.effectiveWeather();
-    if (this.battle.activePokemon?.hasAbility('megasol') && sourceEffect &&
-        (sourceEffect.id === 'megasol' || sourceEffect.effectType === 'Move' || sourceEffect.effectType === 'Weather') &&
-        sourceEffect.id !== 'electroshot') {
-        if (weather !== 'sunnyday' && message) this.battle.add('-activate', this, 'ability: Mega Sol');
-        return 'sunnyday';
+    if (this.battle.activePokemon?.hasAbility("megasol") && sourceEffect && (sourceEffect.id === "megasol" || sourceEffect.effectType === "Move" || sourceEffect.effectType === "Weather") && sourceEffect.id !== "electroshot") {
+      if (weather !== "sunnyday" && message)
+        this.battle.add("-activate", this, "ability: Mega Sol");
+      return "sunnyday";
     }
     switch (weather) {
-    case 'sunnyday':
-    case 'raindance':
-    case 'desolateland':
-    case 'primordialsea':
-        if (this.hasItem('utilityumbrella')) return '';
+      case "sunnyday":
+      case "raindance":
+      case "desolateland":
+      case "primordialsea":
+        if (this.hasItem("utilityumbrella"))
+          return "";
     }
     return weather;
   }

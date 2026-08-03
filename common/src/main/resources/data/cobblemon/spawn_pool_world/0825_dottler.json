@@ -11,7 +11,7 @@
                 "foliage"
             ],
             "type": "pokemon",
-            "spawnablePositionType": "grounded",
+            "context": "grounded",
             "bucket": "common",
             "level": "22-36",
             "weight": 2.0,
