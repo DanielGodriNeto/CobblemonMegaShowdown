@@ -1,0 +1,39 @@
+{
+  "pokemon": [
+    "alcremie",
+    "appletun",
+    "blastoise",
+    "butterfree",
+    "centiskorch",
+    "charizard",
+    "cinderace",
+    "coalossal",
+    "copperajah",
+    "corviknight",
+    "drednaw",
+    "duraludon",
+    "eevee",
+    "flapple",
+    "garbodor",
+    "gengar",
+    "grimmsnarl",
+    "hatterene",
+    "inteleon",
+    "kingler",
+    "lapras",
+    "machamp",
+    "melmetal",
+    "meowth",
+    "orbeetle",
+    "pikachu",
+    "rillaboom",
+    "sandaconda",
+    "snorlax",
+    "toxtricity",
+    "urshifu",
+    "venusaur"
+  ],
+  "features": [
+    "dynamax_form"
+  ]
+}

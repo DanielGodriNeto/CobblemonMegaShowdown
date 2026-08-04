@@ -27,6 +27,7 @@ import com.github.yajatkaul.mega_showdown.api.codec.HeldItemFormChange;
 import com.github.yajatkaul.mega_showdown.api.codec.ZCrystal;
 import com.github.yajatkaul.mega_showdown.api.event.DynamaxEndCallback;
 import com.github.yajatkaul.mega_showdown.api.event.DynamaxStartCallback;
+import com.github.yajatkaul.mega_showdown.api.event.FormeChangeCallback;
 import com.github.yajatkaul.mega_showdown.api.event.MegaEvolutionCallback;
 import com.github.yajatkaul.mega_showdown.api.event.UltraBurstCallback;
 import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
@@ -69,12 +70,11 @@ public class CobbleEvents {
         // to be registered in hookBattleStarted lives in BattleCloseMixin instead — see that class
         // for why BATTLE_VICTORY + BATTLE_FLED are not enough to cover every way a battle can end.
 
-        // TODO(Phase 3 — gimmick re-fit): Cobblemon 1.5.2 has no TERASTALLIZATION,
-        // ZPOWER_USED, or FORME_CHANGE observables (the
-        // api.events.battles.instruction package does not exist). The removed
-        // subscriptions + handlers (terrastallizationUsed, zMovesUsed, formChanged)
-        // must be re-wired to read the interpreter / instruction stream, the way
-        // MegaInstructionMixin now does for mega evolution. Original event-driven
+        // TODO(Phase 3 — gimmick re-fit): Cobblemon 1.5.2 has no TERASTALLIZATION or
+        // ZPOWER_USED observables (the api.events.battles.instruction package does not
+        // exist). The removed subscriptions + handlers (terrastallizationUsed,
+        // zMovesUsed) must be re-wired to read the interpreter / instruction stream, the
+        // way MegaInstructionMixin now does for mega evolution. Original event-driven
         // impls preserved in git history (branch: 1.21 line) — see BACKPORT plan
         // Phase 3. Also removed: POKEMON_HEALED (no PokemonHealedEvent/HealingSource)
         // and RIDE_EVENT_PRE (no RidePokemonEvent) — RED features, drop/re-fit.
@@ -83,6 +83,48 @@ public class CobbleEvents {
         DynamaxEndCallback.EVENT.register(CobbleEvents::dynamaxEnded);
         UltraBurstCallback.EVENT.register(CobbleEvents::ultraBurst);
         MegaEvolutionCallback.EVENT.register(CobbleEvents::megaEvolution);
+        // Stands in for 13.x's CobblemonEvents.FORME_CHANGE — see FormeChangeCallback.
+        FormeChangeCallback.EVENT.register(CobbleEvents::formeChanged);
+    }
+
+    /**
+     * Drives the {@code battle_form} datapack registry. Port of the 13.x {@code FORME_CHANGE}
+     * subscription; the forme id now arrives from the interpreter instead of the (absent) event.
+     */
+    private static void formeChanged(PokemonBattle battle, BattlePokemon battlePokemon, String formeName) {
+        Pokemon pokemon = battlePokemon.getEffectedPokemon();
+
+        if (MegaShowdownConfig.debugMode) {
+            MegaShowdown.LOGGER.info("Forme change: {} -> {}", pokemon.getSpecies().getName(), formeName);
+        }
+
+        if (pokemon.getSpecies().getName().equals("Greninja") && formeName.equals("ash")) {
+            AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "bond/ash_greninja");
+        } else if (pokemon.getSpecies().getName().equals("Greninja") && pokemon.getAspects().contains("bond")) {
+            AdvancementHelper.grantAdvancement(pokemon.getOwnerPlayer(), "bond/ash_battle_bond");
+        }
+
+        for (BattleFormChange battleFormChange : MegaShowdownDatapackRegister.BATTLE_FORM_CHANGE_REGISTRY) {
+            if (formeName.equals(battleFormChange.showdownFormChangeId())
+                    && battleFormChange.pokemons().contains(pokemon.getSpecies().getName())
+                    && battleFormChange.aspects().validate_apply(pokemon)) {
+                Effect.getEffect(battleFormChange.effect()).applyEffectsBattle(pokemon,
+                        battleFormChange.aspects().aspectApply().aspects(),
+                        battleFormChange.aspects().aspectApply().pokemonProperties(),
+                        null,
+                        battlePokemon
+                );
+
+                AspectUtils.appendRevertDataPokemon(
+                        Effect.getEffect(battleFormChange.effect()),
+                        battleFormChange.aspects().aspectRevert().aspects(),
+                        battleFormChange.aspects().aspectRevert().pokemonProperties(),
+                        pokemon,
+                        "battle_end_revert"
+                );
+                return;
+            }
+        }
     }
 
     private static void dropShardPokemon(LootDroppedEvent event) {

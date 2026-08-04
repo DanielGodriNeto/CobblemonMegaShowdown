@@ -5,7 +5,7 @@
   "profileScale": 0.73,
   "profileTranslation": [0, 0.65, 0],
   "animations": {
-    "cry": "q.bedrock_stateful('alakazam_male', 'cry')",
+    "cry": "q.bedrock_stateful('alakazam_mega', 'cry')",
     "recoil": "q.bedrock_stateful('alakazam_male', 'recoil')"
   },
   "poses": {
@@ -16,7 +16,7 @@
         "q.look('head')",
         "q.bedrock('alakazam_mega', 'ground_idle')"
     ],
-      "quirks": ["q.bedrock_quirk('alakazam_male', 'blink')"]
+      "quirks": ["q.bedrock_quirk('alakazam_mega', 'blink')"]
     },
     "standing": {
       "poseTypes": ["STAND", "NONE", "PORTRAIT", "PROFILE"],
@@ -25,31 +25,31 @@
         "q.look('head')",
         "q.bedrock('alakazam_mega', 'ground_idle')"
     ],
-      "quirks": ["q.bedrock_quirk('alakazam_male', 'blink')"]
+      "quirks": ["q.bedrock_quirk('alakazam_mega', 'blink')"]
     },
     "walking": {
       "poseTypes": ["WALK"],
       "condition": "!q.is_sprinting",
       "animations": [
         "q.look('head')",
-        "q.bedrock('alakazam_male', 'ground_walk')"
+        "q.bedrock('alakazam_mega', 'ground_idle')"
     ],
-      "quirks": ["q.bedrock_quirk('alakazam_male', 'blink')"]
+      "quirks": ["q.bedrock_quirk('alakazam_mega', 'blink')"]
     },
     "running": {
       "poseTypes": ["WALK"],
       "condition": "q.is_sprinting",
       "animations": [
         "q.look('head')",
-        "q.bedrock('alakazam_male', 'ground_run')"
+        "q.bedrock('alakazam_mega', 'ground_idle')"
     ],
-      "quirks": ["q.bedrock_quirk('alakazam_male', 'blink')"]
+      "quirks": ["q.bedrock_quirk('alakazam_mega', 'blink')"]
     },
     "sleep": {
       "poseTypes": ["SLEEP"],
       "isWild": false,
       "animations": [
-        "q.bedrock('alakazam_male', 'sleep')"
+        "q.bedrock('alakazam_mega', 'ground_idle')"
     ],
       "namedAnimations": {
         "cry": "q.bedrock_stateful('dummy', 'cry')"
@@ -59,7 +59,7 @@
       "poseTypes": ["SLEEP"],
       "isWild": true,
       "animations": [
-        "q.bedrock('alakazam_male', 'wild_sleep')"
+        "q.bedrock('alakazam_mega', 'ground_idle')"
     ],
       "namedAnimations": {
         "cry": "q.bedrock_stateful('dummy', 'cry')"

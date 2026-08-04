@@ -1,0 +1,16 @@
+{
+  "type": "choice",
+  "keys": [
+    "techno_drive"
+  ],
+  "default": "none",
+  "choices": [
+    "none",
+    "fire",
+    "water",
+    "ice",
+    "electric"
+  ],
+  "isAspect": true,
+  "aspectFormat": "{{choice}}-drive"
+}

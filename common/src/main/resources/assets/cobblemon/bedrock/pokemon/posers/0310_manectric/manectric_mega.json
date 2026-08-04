@@ -16,10 +16,10 @@
       "isBattle": true,
       "animations": [
         "q.look('head')",
-        "q.bedrock('manectric', 'ground_idle')"
+        "q.bedrock('manectric_mega', 'ground_idle')"
       ],
       "quirks": [
-        "q.bedrock_quirk('manectric', 'blink')"
+        "q.bedrock_quirk('manectric_mega', 'blink')"
       ]
     },
     "walking": {
@@ -29,11 +29,11 @@
       ],
       "animations": [
         "q.look('head')",
-        "q.bedrock('manectric', 'ground_idle')",
+        "q.bedrock('manectric_mega', 'ground_idle')",
         "q.quadruped_walk(1, 1, 'leg_front_left', 'leg_front_right', 'leg_back_left', 'leg_back_right')"
       ],
       "quirks": [
-        "q.bedrock_quirk('manectric', 'blink')"
+        "q.bedrock_quirk('manectric_mega', 'blink')"
       ]
     }
   }

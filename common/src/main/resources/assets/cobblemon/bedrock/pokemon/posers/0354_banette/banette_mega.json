@@ -20,7 +20,7 @@
         "q.bedrock('banette_mega', 'ground_idle')"
       ],
       "quirks": [
-        "q.bedrock_quirk('banette', 'blink')"
+        "q.bedrock_quirk('banette_mega', 'blink')"
       ]
     },
     "walking": {
@@ -34,7 +34,7 @@
         "q.biped_walk(2, 1, 'leg_left', 'leg_right')"
       ],
       "quirks": [
-        "q.bedrock_quirk('banette', 'blink')"
+        "q.bedrock_quirk('banette_mega', 'blink')"
       ]
     },
     "hover": {
@@ -48,7 +48,7 @@
         "q.bedrock('banette_mega', 'ground_idle')"
       ],
       "quirks": [
-        "q.bedrock_quirk('banette', 'blink')"
+        "q.bedrock_quirk('banette_mega', 'blink')"
       ]
     },
     "fly": {
@@ -61,7 +61,7 @@
         "q.bedrock('banette_mega', 'ground_idle')"
       ],
       "quirks": [
-        "q.bedrock_quirk('banette', 'blink')"
+        "q.bedrock_quirk('banette_mega', 'blink')"
       ]
     }
   }

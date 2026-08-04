@@ -3,10 +3,10 @@
   "showdown_form_change_id": "noice",
   "aspect_conditions": {
     "apply": {
-      "aspects": ["penguin_head=noice_face"]
+      "aspects": ["no_ice=true"]
     },
     "revert": {
-      "aspects": ["penguin_head=ice_face"]
+      "aspects": ["no_ice=false"]
     }
   },
   "effect": "mega_showdown:end_rod"

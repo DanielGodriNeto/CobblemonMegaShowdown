@@ -1,6 +1,7 @@
 package com.github.yajatkaul.mega_showdown.gimmick;
 
 import com.cobblemon.mod.common.Cobblemon;
+import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.api.storage.pc.PCStore;
 import com.cobblemon.mod.common.battles.ShowdownMoveset;
@@ -137,8 +138,9 @@ public record MegaGimmick(
         }
 
         if (pokemon.getSpecies().getName().equals("Rayquaza")) {
-            for (int i = 0; i < 4; i++) {
-                if (pokemon.getMoveSet().getMoves().get(i).getName().equals("dragonascent")) {
+            // getMoves() skips empty slots, so it can be shorter than MOVE_COUNT — never index it by slot.
+            for (Move move : pokemon.getMoveSet().getMoves()) {
+                if (move.getName().equals("dragonascent")) {
                     return true;
                 }
             }

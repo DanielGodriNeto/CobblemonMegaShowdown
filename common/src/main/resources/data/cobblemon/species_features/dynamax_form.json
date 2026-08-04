@@ -1,0 +1,13 @@
+{
+  "type": "choice",
+  "keys": [
+    "dynamax_form"
+  ],
+  "default": "none",
+  "choices": [
+    "none",
+    "gmax"
+  ],
+  "isAspect": true,
+  "aspectFormat": "{{choice}}"
+}

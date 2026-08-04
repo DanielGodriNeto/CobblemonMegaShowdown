@@ -7,6 +7,7 @@ import com.cobblemon.mod.common.battles.ShowdownInterpreter;
 import com.cobblemon.mod.common.battles.dispatch.InstructionSet;
 import com.cobblemon.mod.common.battles.dispatch.InterpreterInstruction;
 import com.cobblemon.mod.common.battles.interpreter.instructions.IgnoredInstruction;
+import com.github.yajatkaul.mega_showdown.cobblemon.battle.instruction.FormeChangeInstruction;
 import com.github.yajatkaul.mega_showdown.cobblemon.battle.instruction.MostlyIneffectiveInstruction;
 import com.github.yajatkaul.mega_showdown.cobblemon.battle.instruction.SuperEffectiveInstruction;
 import com.github.yajatkaul.mega_showdown.cobblemon.battle.instruction.UltraInstruction;
@@ -61,6 +62,11 @@ public class ShowdownInterpreterMixin {
 
         updateInstructionParser.put("-burst", (battle, instructionSet, message, messageIterator)
                 -> new UltraInstruction(message));
+
+        // 1.5.2 registers no parser for "-formechange" at all, so every temporary forme change
+        // (Castform, Aegislash, Minior, Darmanitan-Zen, ...) fell through to UnknownInstruction.
+        updateInstructionParser.put("-formechange", (battle, instructionSet, message, messageIterator)
+                -> new FormeChangeInstruction(message));
 
         updateInstructionParser.put("-extremelyeffective", (battle, instructionSet, message, messageIterator)
                 -> new SuperEffectiveInstruction(message, instructionSet));

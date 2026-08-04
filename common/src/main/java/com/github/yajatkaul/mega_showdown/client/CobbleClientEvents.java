@@ -33,32 +33,30 @@ public class CobbleClientEvents {
 
         if (pokemon == null) return;
 
-        if (MegaShowdownConfig.outSideMega && WheelDataClient.shouldMega) {
+        // 1.5.2's InteractWheelOption has no "enabled" flag (13.x takes one as its third argument), so a
+        // disabled-looking option cannot be rendered. Omit the option entirely instead of showing one that
+        // does nothing when clicked — otherwise the mega button appears on every eligible species regardless
+        // of whether the player is actually holding a keystone, has a mega stone on the Pokemon, etc.
+        if (MegaShowdownConfig.outSideMega && WheelDataClient.shouldMega && WheelDataClient.canMega) {
             InteractWheelOption wheelOption = new InteractWheelOption(
                     new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/interact/mega_evolve_wheel.png"),
-                    // TODO(Phase 3): 1.5.2's InteractWheelOption has no "enabled" flag — the option is always
-                    // shown and the canMega guard below turns the click into a no-op instead of greying it out.
                     "mega_showdown.ui.mega_evolve",
                     () -> new Vector3f(1),
                     () -> {
-                        if (WheelDataClient.canMega) {
-                            NetworkManager.sendToServer(MegaEvoPacket.PACKET_ID, new MegaEvoPacket(event.getPokemonID()).toBuffer());
-                            closeGUI();
-                        }
+                        NetworkManager.sendToServer(MegaEvoPacket.PACKET_ID, new MegaEvoPacket(event.getPokemonID()).toBuffer());
+                        closeGUI();
                         return Unit.INSTANCE;
                     });
             event.addFillingOption(wheelOption);
         }
-        if (MegaShowdownConfig.outSideUltraBurst && WheelDataClient.shouldUltra) {
+        if (MegaShowdownConfig.outSideUltraBurst && WheelDataClient.shouldUltra && WheelDataClient.canUltra) {
             InteractWheelOption wheelOption = new InteractWheelOption(
                     new ResourceLocation(MegaShowdown.MOD_ID, "textures/gui/interact/ultra_burst_wheel.png"),
                     "mega_showdown.ui.ultra_burst",
                     () -> new Vector3f(1),
                     () -> {
-                        if (WheelDataClient.canUltra) {
-                            NetworkManager.sendToServer(UltraBurstPacket.PACKET_ID, new UltraBurstPacket(event.getPokemonID()).toBuffer());
-                            closeGUI();
-                        }
+                        NetworkManager.sendToServer(UltraBurstPacket.PACKET_ID, new UltraBurstPacket(event.getPokemonID()).toBuffer());
+                        closeGUI();
                         return Unit.INSTANCE;
                     });
             event.addFillingOption(wheelOption);

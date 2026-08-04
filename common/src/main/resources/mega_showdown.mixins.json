@@ -29,6 +29,7 @@
     "battle.BattleCloseMixin",
     "battle.BattleGimmickButtonCompanionMixin",
     "battle.BattleRegistryMixin",
+    "battle.DetailsChangeInstructionMixin",
     "battle.EndInstructionMixin",
     "battle.GimmickTileMixin",
     "battle.MegaInstructionMixin",

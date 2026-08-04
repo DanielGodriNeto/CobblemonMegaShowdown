@@ -1,0 +1,14 @@
+{
+  "type": "choice",
+  "keys": [
+    "missile_form"
+  ],
+  "default": "none",
+  "choices": [
+    "none",
+    "gulping",
+    "gorging"
+  ],
+  "isAspect": true,
+  "aspectFormat": "{{choice}}-form"
+}

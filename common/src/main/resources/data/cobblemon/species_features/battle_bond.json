@@ -1,0 +1,14 @@
+{
+  "type": "choice",
+  "keys": [
+    "battle_bond"
+  ],
+  "default": "none",
+  "choices": [
+    "none",
+    "bond",
+    "ash"
+  ],
+  "isAspect": true,
+  "aspectFormat": "{{choice}}"
+}

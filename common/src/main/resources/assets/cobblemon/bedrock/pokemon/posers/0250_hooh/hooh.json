@@ -70,7 +70,7 @@
           "isVisible": true
         }
       ],
-      "quirks": ["q.bedrock_quirk('ho_oh', 'blink')"]
+      "quirks": ["q.bedrock_quirk('hooh', 'blink')"]
     },
     "hover": {
       "poseName": "hover",
@@ -98,7 +98,7 @@
           "isVisible": false
         }
       ],
-      "quirks": ["q.bedrock_quirk('ho_oh', 'blink')"]
+      "quirks": ["q.bedrock_quirk('hooh', 'blink')"]
     },
     "fly": {
       "poseName": "fly",
@@ -126,7 +126,7 @@
           "isVisible": false
         }
       ],
-      "quirks": ["q.bedrock_quirk('ho_oh', 'blink')"]
+      "quirks": ["q.bedrock_quirk('hooh', 'blink')"]
     },
     "sleep": {
       "poseName": "sleep",

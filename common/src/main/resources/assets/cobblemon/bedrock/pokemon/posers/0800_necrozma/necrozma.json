@@ -1,15 +1,24 @@
 {
   "portraitScale": 1.53,
-  "portraitTranslation": [-0.22, 4.45, 0],
+  "portraitTranslation": [
+    -0.22,
+    4.45,
+    0
+  ],
   "profileScale": 0.3,
-  "profileTranslation": [-0.08, 1.48, 0],
-  "animations": {
-    
-  },
+  "profileTranslation": [
+    -0.08,
+    1.48,
+    0
+  ],
+  "animations": {},
   "poses": {
     "battle-standing": {
       "transformTicks": 10,
-      "poseTypes": ["STAND", "WALK"],
+      "poseTypes": [
+        "STAND",
+        "WALK"
+      ],
       "condition": "!q.in_air && !q.is_sprinting",
       "isBattle": true,
       "animations": [
@@ -18,8 +27,13 @@
     },
     "standing": {
       "transformTicks": 10,
-      "condition": "!q.in_air && !q.is_ridden" ,
-      "poseTypes": ["STAND", "NONE", "PORTRAIT", "PROFILE"],
+      "condition": "!q.in_air && !q.is_ridden",
+      "poseTypes": [
+        "STAND",
+        "NONE",
+        "PORTRAIT",
+        "PROFILE"
+      ],
       "isBattle": false,
       "animations": [
         "q.bedrock('necrozma', 'ground_idle')"
@@ -28,7 +42,9 @@
     "walking": {
       "transformTicks": 8,
       "condition": "!q.in_air && !q.is_sprinting && !q.is_ridden",
-      "poseTypes": ["WALK"],
+      "poseTypes": [
+        "WALK"
+      ],
       "animations": [
         "q.bedrock('necrozma', 'ground_walk')"
       ]
@@ -36,23 +52,30 @@
     "hover": {
       "transformTicks": 5,
       "condition": "!q.in_air && !q.is_sprinting",
-      "poseTypes": [ "HOVER", "FLOAT" ],
+      "poseTypes": [
+        "HOVER",
+        "FLOAT"
+      ],
       "animations": [
         "q.bedrock('necrozma', 'ground_idle')"
-       ]
+      ]
     },
     "fly": {
       "transformTicks": 5,
       "condition": "!q.is_sprinting",
-      "poseTypes": [ "FLY"],
+      "poseTypes": [
+        "FLY"
+      ],
       "animations": [
         "q.bedrock('necrozma', 'air_fly')"
-       ]
+      ]
     },
     "float": {
       "transformTicks": 5,
       "condition": "!q.is_sprinting",
-      "poseTypes": ["FLOAT"],
+      "poseTypes": [
+        "FLOAT"
+      ],
       "animations": [
         "q.bedrock('necrozma', 'ground_walk')"
       ]
@@ -60,47 +83,54 @@
     "swim": {
       "transformTicks": 8,
       "condition": "!q.is_sprinting",
-      "poseTypes": ["SWIM"],
+      "poseTypes": [
+        "SWIM"
+      ],
       "animations": [
         "q.bedrock('necrozma', 'ground_walk')"
       ]
     },
     "run": {
-        "poseTypes": ["STAND","WALK"],
-        "isBattle": false,
-        "condition": "!q.in_air && q.is_sprinting && !q.is_ridden",
-        "animations": [
-          "q.bedrock('necrozma', 'air_fly')"
-
-        ],
-        "transformTicks": 10
-      },
-      "ride-run": {
-        "poseTypes": ["STAND","WALK"],
-        "isBattle": false,
-        "condition": "!q.in_air && q.is_sprinting && q.is_ridden",
-        "animations": [
-          "q.bedrock('necrozma', 'ride_air_fly')"
-        ],
-        "transformTicks": 10
-      },
-      "ride-walking": {
-        "poseTypes": ["WALK"],
-        "isBattle": false,
-        "condition": "!q.in_air && !q.is_sprinting && q.is_ridden",
-        "animations": [
-          "q.bedrock('necrozma', 'ride_ground_walk')",
-          {
-          "condition": "q.is_ridden",
-          "animation": "q.bedrock('necrozma', 'ride_air_fly_control')"
-        }
-        ],
-        "transformTicks": 10
-      },
-      "ride-standing": {
+      "poseTypes": [
+        "STAND",
+        "WALK"
+      ],
+      "isBattle": false,
+      "condition": "!q.in_air && q.is_sprinting && !q.is_ridden",
+      "animations": [
+        "q.bedrock('necrozma', 'air_fly')"
+      ],
+      "transformTicks": 10
+    },
+    "ride-run": {
+      "poseTypes": [
+        "STAND",
+        "WALK"
+      ],
+      "isBattle": false,
+      "condition": "!q.in_air && q.is_sprinting && q.is_ridden",
+      "animations": [
+        "q.bedrock('necrozma', 'ride_air_fly')"
+      ],
+      "transformTicks": 10
+    },
+    "ride-walking": {
+      "poseTypes": [
+        "WALK"
+      ],
+      "isBattle": false,
+      "condition": "!q.in_air && !q.is_sprinting && q.is_ridden",
+      "animations": [
+        "q.bedrock('necrozma', 'ride_ground_walk')"
+      ],
+      "transformTicks": 10
+    },
+    "ride-standing": {
       "transformTicks": 10,
-      "condition": "!q.in_air && q.is_ridden" ,
-      "poseTypes": ["STAND"],
+      "condition": "!q.in_air && q.is_ridden",
+      "poseTypes": [
+        "STAND"
+      ],
       "isBattle": false,
       "animations": [
         "q.bedrock('necrozma', 'ride_ground_idle')"
@@ -108,8 +138,11 @@
     },
     "ride-air-idle": {
       "transformTicks": 10,
-      "condition": "q.in_air && q.is_ridden" ,
-      "poseTypes": ["HOVER", "NONE"],
+      "condition": "q.in_air && q.is_ridden",
+      "poseTypes": [
+        "HOVER",
+        "NONE"
+      ],
       "isBattle": false,
       "animations": [
         "q.bedrock('necrozma', 'ride_ground_idle')"
@@ -117,12 +150,15 @@
     },
     "in-air": {
       "transformTicks": 10,
-      "condition": "q.in_air && q.is_ridden" ,
-      "poseTypes": ["HOVER", "NONE"],
+      "condition": "q.in_air && q.is_ridden",
+      "poseTypes": [
+        "HOVER",
+        "NONE"
+      ],
       "isBattle": false,
       "animations": [
         "q.bedrock('necrozma', 'ride_ground_idle')"
       ]
-    } 
+    }
   }
 }

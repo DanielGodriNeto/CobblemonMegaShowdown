@@ -1,0 +1,14 @@
+{
+  "type": "choice",
+  "keys": [
+    "king_steed"
+  ],
+  "default": "none",
+  "choices": [
+    "none",
+    "ice",
+    "shadow"
+  ],
+  "isAspect": true,
+  "aspectFormat": "{{choice}}-rider"
+}
