@@ -3,12 +3,15 @@ package com.github.yajatkaul.mega_showdown.mixin;
 import com.cobblemon.mod.common.api.pokemon.feature.SpeciesFeatureAssignments;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.github.yajatkaul.mega_showdown.MegaShowdown;
+import com.github.yajatkaul.mega_showdown.config.MegaShowdownConfig;
 import com.github.yajatkaul.mega_showdown.gimmick.MegaGimmick;
 import com.github.yajatkaul.mega_showdown.gimmick.UltraGimmick;
 import com.github.yajatkaul.mega_showdown.networking.client.packet.InteractionWheelPacket;
 import com.github.yajatkaul.mega_showdown.render.layerEntities.states.TeraCrystalState;
 import com.github.yajatkaul.mega_showdown.utils.duck.cobblemon.interfaces.PokemonEntityDuck;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -77,6 +80,14 @@ public abstract class PokemonEntityMixin implements PokemonEntityDuck {
 
             boolean canPokemonMega = MegaGimmick.isMega(pokemon) || MegaGimmick.canMega(pokemon);
             boolean canPokemonUltra = UltraGimmick.isUltra(pokemon) || UltraGimmick.canUltraBurst(pokemon);
+
+            if (MegaShowdownConfig.debugMode) {
+                MegaShowdown.LOGGER.info(
+                        "[msd-debug] wheel packet for {}: shouldMega={} canMega={} shouldUltra={} canUltra={} heldItem={}",
+                        pokemon.getSpecies().getName(), shouldPokemonMega, canPokemonMega, shouldPokemonUltra, canPokemonUltra,
+                        BuiltInRegistries.ITEM.getKey(pokemon.heldItem().getItem())
+                );
+            }
 
             NetworkManager.sendToPlayer(player, InteractionWheelPacket.PACKET_ID, new InteractionWheelPacket(shouldPokemonMega, shouldPokemonUltra, canPokemonMega, canPokemonUltra).toBuffer());
         }

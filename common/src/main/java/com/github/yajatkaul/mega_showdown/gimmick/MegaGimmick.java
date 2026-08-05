@@ -7,6 +7,7 @@ import com.cobblemon.mod.common.api.storage.pc.PCStore;
 import com.cobblemon.mod.common.battles.ShowdownMoveset;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.github.yajatkaul.mega_showdown.MegaShowdown;
 import com.github.yajatkaul.mega_showdown.advancement.AdvancementHelper;
 import com.github.yajatkaul.mega_showdown.api.codec.AspectConditions;
 import com.github.yajatkaul.mega_showdown.api.codec.Effect;
@@ -16,6 +17,7 @@ import com.github.yajatkaul.mega_showdown.utils.PlayerUtils;
 import com.github.yajatkaul.mega_showdown.utils.RegistryLocator;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -125,15 +127,20 @@ public record MegaGimmick(
         ServerPlayer player = pokemon.getOwnerPlayer();
 
         if (player != null && !GimmickTurnCheck.hasGimmick(ShowdownMoveset.Gimmick.MEGA_EVOLUTION, player)) {
+            debug(pokemon, "no MEGA_EVOLUTION gimmick access (bracelet/omni ring missing, mega config off, or another Pokemon is already mega)");
             return false;
         }
 
         ItemStack heldItem = pokemon.heldItem();
         MegaGimmick megaGimmick = RegistryLocator.getComponent(MegaGimmick.class, heldItem);
 
-        if (!pokemon.getSpecies().getName().equals("Rayquaza") && megaGimmick == null) return false;
+        if (!pokemon.getSpecies().getName().equals("Rayquaza") && megaGimmick == null) {
+            debug(pokemon, "held item " + BuiltInRegistries.ITEM.getKey(heldItem.getItem()) + " did not resolve to a mega registry entry");
+            return false;
+        }
 
         if (player != null && hasMega(player)) {
+            debug(pokemon, "player already has a mega evolved Pokemon (is_mega set in party or PC)");
             return false;
         }
 
@@ -146,12 +153,28 @@ public record MegaGimmick(
             }
         }
 
-        if (megaGimmick == null) return false;
-
-        if (!megaGimmick.aspect_conditions.validate_apply(pokemon)) {
+        if (megaGimmick == null) {
+            debug(pokemon, "Rayquaza without dragonascent");
             return false;
         }
 
-        return megaGimmick.pokemons.contains(pokemon.getSpecies().getName());
+        if (!megaGimmick.aspect_conditions.validate_apply(pokemon)) {
+            debug(pokemon, "aspect_conditions.apply did not validate (form/aspect/ability/move/friendship)");
+            return false;
+        }
+
+        if (!megaGimmick.pokemons.contains(pokemon.getSpecies().getName())) {
+            debug(pokemon, "species name '" + pokemon.getSpecies().getName() + "' is not in the stone's pokemons list " + megaGimmick.pokemons);
+            return false;
+        }
+
+        debug(pokemon, "OK");
+        return true;
+    }
+
+    private static void debug(Pokemon pokemon, String reason) {
+        if (MegaShowdownConfig.debugMode) {
+            MegaShowdown.LOGGER.info("[msd-debug] canMega({}) -> {}", pokemon.getSpecies().getName(), reason);
+        }
     }
 }

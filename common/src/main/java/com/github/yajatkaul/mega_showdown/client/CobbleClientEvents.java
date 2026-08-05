@@ -31,6 +31,14 @@ public class CobbleClientEvents {
                 .findFirst()
                 .orElse(null);
 
+        if (MegaShowdownConfig.debugMode) {
+            MegaShowdown.LOGGER.info(
+                    "[msd-debug] interact wheel: partyMatch={} outSideMega={} shouldMega={} canMega={} shouldUltra={} canUltra={}",
+                    pokemon != null, MegaShowdownConfig.outSideMega, WheelDataClient.shouldMega, WheelDataClient.canMega,
+                    WheelDataClient.shouldUltra, WheelDataClient.canUltra
+            );
+        }
+
         if (pokemon == null) return;
 
         // 1.5.2's InteractWheelOption has no "enabled" flag (13.x takes one as its third argument), so a
