@@ -9,7 +9,7 @@
     }
   },
   "snowstorm": {
-    "source_apply": ["root"],
+    "source_apply": ["middle"],
     "particle_apply": "cobblemon:minior_effect",
     "apply_after": 1.75,
     "animations": {

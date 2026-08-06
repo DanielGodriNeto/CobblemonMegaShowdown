@@ -1,7 +1,7 @@
 {
   "snowstorm": {
-    "source_apply": ["target"],
-    "source_revert": ["target"],
+    "source_apply": ["middle"],
+    "source_revert": ["middle"],
     "particle_apply": "cobblemon:origin_g_effect",
     "apply_after": 3.8,
     "particle_revert": "cobblemon:origin_g_effect",

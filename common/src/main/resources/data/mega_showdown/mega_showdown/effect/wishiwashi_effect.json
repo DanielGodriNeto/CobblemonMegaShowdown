@@ -9,7 +9,7 @@
     }
   },
   "snowstorm": {
-    "source_apply": ["target"],
+    "source_apply": ["middle"],
     "particle_apply": "cobblemon:wishiwashi_effect",
     "apply_after": 4.1,
     "sound_apply": {

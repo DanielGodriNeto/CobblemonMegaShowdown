@@ -1,6 +1,6 @@
 {
   "snowstorm": {
-    "source_apply": ["target"],
+    "source_apply": ["middle"],
     "particle_apply": "cobblemon:pendant_effect",
     "apply_after": 0.01,
     "sound_apply": {

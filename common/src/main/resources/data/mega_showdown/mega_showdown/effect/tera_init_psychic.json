@@ -6,7 +6,7 @@
     }
   },
   "snowstorm": {
-    "source_apply": ["root"],
+    "source_apply": ["middle"],
     "particle_apply": "cobblemon:tera_event_psychic",
     "apply_after": 3.1,
     "sound_apply": {

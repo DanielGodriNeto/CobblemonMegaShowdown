@@ -9,7 +9,7 @@
     }
   },
   "snowstorm": {
-    "source_apply": ["target"],
+    "source_apply": ["middle"],
     "particle_apply": "cobblemon:silvally_ghost_effect",
     "apply_after": 0.4,
     "sound_apply": {

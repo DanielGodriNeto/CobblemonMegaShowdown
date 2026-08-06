@@ -20,7 +20,10 @@ public abstract class SummaryMixin {
     )
     private void displayIcons(GuiGraphics context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         Summary summary = (Summary) (Object) this;
-        final float SCALE = 2.0f; // was PokedexGUIConstants.SCALE (pokedex absent in 1.5.2); verify icon sizing via /run
+        // was PokedexGUIConstants.SCALE (pokedex absent in 1.5.2). blitk applies this as a
+        // matrix scale, so the /SCALE on the coordinates cancels out but the blit size does
+        // not: 0.5f matches Summary's own private SCALE, 2.0f drew the icons 4x too large.
+        final float SCALE = 0.5f;
         int x = (summary.width - Summary.BASE_WIDTH) / 2;
         int y = (summary.height - Summary.BASE_HEIGHT) / 2;
         PoseStack matrices = context.pose();

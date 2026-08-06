@@ -10,7 +10,7 @@
     }
   },
   "snowstorm": {
-    "source_apply": ["target"],
+    "source_apply": ["middle"],
     "particle_apply": "cobblemon:primal_groudon",
     "apply_after": 4.8,
     "animations": {

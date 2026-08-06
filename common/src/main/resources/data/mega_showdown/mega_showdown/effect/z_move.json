@@ -1,6 +1,6 @@
 {
   "snowstorm": {
-    "source_apply": ["target"],
+    "source_apply": ["middle"],
     "particle_apply": "cobblemon:z_moves",
     "apply_after": 4,
     "sound_apply": {
